@@ -1,0 +1,3210 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>小小數學樂園 · 3–7 歲繪本風互動數學探險</title>
+  <meta name="description" content="專為 3–7 歲小朋友設計的繪本插畫風互動數學網站，收錄 6 大互動關卡、3 階段適齡課程、18 種精緻教具插畫與 18 張可收集刀模貼紙，支援中文語音朗讀。" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    /* Storybook typography & base layout (never overrides host :root variables) */
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      font-family: 'PingFang TC', 'Hiragino Sans TC', 'Noto Sans TC', 'Microsoft JhengHei', ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, sans-serif;
+      background-color: var(--background, #FDF8EE);
+      color: var(--foreground, #2B2118);
+      line-height: 1.5;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0.75rem;
+      z-index: 100;
+      padding: 0.75rem 1.25rem;
+      border-radius: 9999px;
+      background: #1D4ED8;
+      color: #FFFFFF;
+      font-weight: 800;
+      text-decoration: none;
+    }
+    .skip-link:focus { left: 0.75rem; }
+
+    :focus-visible {
+      outline: 3px solid #1D4ED8;
+      outline-offset: 3px;
+    }
+
+    /* Tactile chunky storybook buttons */
+    .btn-chunky {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      min-height: 48px;
+      min-width: 48px;
+      border-radius: 1.15rem;
+      font-weight: 800;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      border: 2px solid transparent;
+      transition: transform 120ms ease, box-shadow 120ms ease, background-color 150ms ease;
+    }
+    .btn-chunky:active:not(:disabled) { transform: translateY(3px); }
+    .btn-chunky:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-primary {
+      background-color: #0F766E;
+      color: #FFFFFF;
+      box-shadow: 0 5px 0 #115E59;
+    }
+    .btn-primary:hover:not(:disabled) { background-color: #0D9488; }
+    .btn-primary:active:not(:disabled) { box-shadow: 0 2px 0 #115E59; }
+
+    .btn-orange {
+      background-color: #C2410C;
+      color: #FFFFFF;
+      box-shadow: 0 5px 0 #9A3412;
+    }
+    .btn-orange:hover:not(:disabled) { background-color: #EA580C; }
+    .btn-orange:active:not(:disabled) { box-shadow: 0 2px 0 #9A3412; }
+
+    .btn-blue {
+      background-color: #1D4ED8;
+      color: #FFFFFF;
+      box-shadow: 0 5px 0 #1E3A8A;
+    }
+    .btn-blue:hover:not(:disabled) { background-color: #2563EB; }
+    .btn-blue:active:not(:disabled) { box-shadow: 0 2px 0 #1E3A8A; }
+
+    .btn-soft {
+      background-color: var(--card, #FFFFFF);
+      color: var(--foreground, #2B2118);
+      border-color: var(--border, #E5D5C0);
+      box-shadow: 0 4px 0 var(--border, #E5D5C0);
+    }
+    .btn-soft:hover:not(:disabled) { filter: brightness(0.98); }
+    .btn-soft:active:not(:disabled) { box-shadow: 0 1px 0 var(--border, #E5D5C0); }
+
+    .btn-answer {
+      min-height: 78px;
+      min-width: 86px;
+      border-radius: 1.4rem;
+      font-size: 2rem;
+      font-weight: 900;
+      background-color: #FFFFFF;
+      color: #1E293B;
+      border: 3px solid #CBD5E1;
+      box-shadow: 0 6px 0 #94A3B8;
+      transition: transform 120ms ease, box-shadow 120ms ease, border-color 150ms ease, background-color 150ms ease;
+    }
+    .btn-answer:hover:not(:disabled) {
+      border-color: #0F766E;
+      background-color: #F0FDFA;
+    }
+    .btn-answer:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #94A3B8;
+    }
+    .btn-answer.is-correct {
+      background-color: #DCFCE7;
+      color: #14532D;
+      border-color: #16A34A;
+      box-shadow: 0 6px 0 #15803D;
+    }
+    .btn-answer.is-wrong {
+      background-color: #FEF3C7;
+      color: #92400E;
+      border-color: #D97706;
+      box-shadow: 0 4px 0 #B45309;
+    }
+
+    /* Storybook game hub cards with explicit paired colors (AA >= 4.5:1) */
+    .hub-card {
+      text-align: left;
+      border-radius: 1.6rem;
+      padding: 1.15rem 1.25rem;
+      min-height: 174px;
+      border: 2px solid rgba(0, 0, 0, 0.08);
+      transition: transform 160ms ease, box-shadow 160ms ease;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.65rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .hub-card:hover { transform: translateY(-4px); }
+    .hub-card:active { transform: translateY(1px); }
+
+    .theme-amber  { background-color: #FEF3C7; color: #78350F; box-shadow: 0 6px 0 #D97706; border-color: #FBBF24; }
+    .theme-mint   { background-color: #DCFCE7; color: #14532D; box-shadow: 0 6px 0 #16A34A; border-color: #4ADE80; }
+    .theme-sky    { background-color: #E0F2FE; color: #0C4A6E; box-shadow: 0 6px 0 #0284C7; border-color: #38BDF8; }
+    .theme-rose   { background-color: #FFE4E6; color: #881337; box-shadow: 0 6px 0 #E11D48; border-color: #FB7185; }
+    .theme-peach  { background-color: #FFEDD5; color: #7C2D12; box-shadow: 0 6px 0 #EA580C; border-color: #FB923C; }
+    .theme-violet { background-color: #F3E8FF; color: #581C87; box-shadow: 0 6px 0 #9333EA; border-color: #C084FC; }
+
+    /* Surface panel */
+    .meadow-panel {
+      background-color: var(--card, #FFFFFF);
+      color: var(--foreground, #2B2118);
+      border: 2px solid var(--border, #EADBC8);
+      border-radius: 1.75rem;
+      box-shadow: 0 8px 26px rgba(43, 33, 24, 0.06);
+    }
+
+    /* Warm storybook illustration stage */
+    .play-stage {
+      background-color: #FFFDF7;
+      color: #1E293B;
+      border: 2.5px solid #ECDAC1;
+      border-radius: 1.6rem;
+      background-image:
+        radial-gradient(circle at 12% 16%, rgba(254, 243, 199, 0.55) 0%, transparent 45%),
+        radial-gradient(circle at 88% 82%, rgba(224, 242, 254, 0.5) 0%, transparent 48%);
+      box-shadow: inset 0 2px 10px rgba(180, 120, 40, 0.06);
+    }
+
+    /* Montessori wooden Ten-Frame tray */
+    .ten-frame {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(56px, 76px));
+      gap: 0.45rem;
+      padding: 0.7rem;
+      background: linear-gradient(180deg, #F6DDA8 0%, #E7BE73 100%);
+      border: 3px solid #B4691E;
+      border-radius: 1.35rem;
+      box-shadow: 0 5px 0 #924E11, inset 0 2px 4px rgba(255, 255, 255, 0.55);
+    }
+    .ten-frame-cell {
+      aspect-ratio: 1 / 1;
+      border-radius: 0.85rem;
+      border: 2px solid #D3A258;
+      background: linear-gradient(180deg, #FFFBF2 0%, #FDF3DF 100%);
+      box-shadow: inset 0 2px 4px rgba(120, 53, 15, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    /* Interactive counting / manipulative item */
+    .manip-item {
+      position: relative;
+      width: 72px;
+      height: 68px;
+      min-width: 56px;
+      min-height: 54px;
+      border-radius: 1.05rem;
+      background: transparent;
+      border: 2px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 3px;
+      transition: transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 240ms ease, background-color 180ms ease;
+    }
+    .manip-item:hover {
+      background-color: rgba(15, 118, 110, 0.08);
+      transform: scale(1.08);
+    }
+    .manip-item.is-counted {
+      background-color: #FEF3C7;
+      border-color: #F59E0B;
+      box-shadow: 0 3px 8px rgba(217, 119, 6, 0.18);
+    }
+    .manip-item.is-flown {
+      opacity: 0.26;
+      border: 2px dashed #94A3B8;
+      background-color: #F1F5F9;
+      transform: translateY(-12px) scale(0.84) rotate(-6deg);
+    }
+    .count-badge {
+      position: absolute;
+      top: -7px;
+      right: -7px;
+      min-width: 27px;
+      height: 27px;
+      padding: 0 5px;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, #EA580C 0%, #B91C1C 100%);
+      color: #FFFFFF;
+      border: 2px solid #FFFFFF;
+      font-size: 0.85rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.22);
+      pointer-events: none;
+    }
+
+    /* Illustrated SVG drop shadow for storybook depth */
+    .art-shadow {
+      filter: drop-shadow(0 3px 3px rgba(30, 41, 59, 0.14));
+    }
+
+    /* Die-cut vinyl sticker look */
+    .sticker-vinyl {
+      filter: drop-shadow(0 0 2px #ffffff) drop-shadow(0 4px 6px rgba(15, 23, 42, 0.18));
+    }
+
+    /* Balance scale animation */
+    .scale-beam-group {
+      transition: transform 600ms cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-origin: center center;
+    }
+
+    /* Storybook train carriage & track */
+    .train-track-wrap {
+      position: relative;
+      padding-bottom: 18px;
+      width: 100%;
+    }
+    .train-track-bar {
+      height: 10px;
+      border-radius: 9999px;
+      background: repeating-linear-gradient(
+        90deg,
+        #78350F 0px, #78350F 14px,
+        #D97706 14px, #D97706 24px
+      );
+      border: 2px solid #451A03;
+      margin-top: -4px;
+    }
+    .train-car {
+      min-width: 82px;
+      min-height: 82px;
+      border-radius: 1.05rem 1.05rem 0.6rem 0.6rem;
+      border: 3px solid #0369A1;
+      background: linear-gradient(180deg, #FFFFFF 0%, #F0F9FF 100%);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 0.35rem;
+      box-shadow: 0 5px 0 #075985;
+      margin-bottom: 10px;
+    }
+    .train-car::before,
+    .train-car::after {
+      content: '';
+      position: absolute;
+      bottom: -13px;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, #E2E8F0 30%, #334155 35%, #1E293B 100%);
+      border: 2px solid #0F172A;
+    }
+    .train-car::before { left: 12px; }
+    .train-car::after { right: 12px; }
+    .train-car.is-mystery {
+      border-style: dashed;
+      border-color: #C2410C;
+      background: linear-gradient(180deg, #FFFBEB 0%, #FFEDD5 100%);
+      box-shadow: 0 5px 0 #EA580C;
+    }
+    .train-coupler {
+      width: 14px;
+      height: 6px;
+      background-color: #475569;
+      border-radius: 3px;
+      align-self: flex-end;
+      margin-bottom: 24px;
+    }
+
+    /* Native dialog */
+    dialog.storybook-dialog {
+      border: 2px solid var(--border, #E5D5C0);
+      border-radius: 1.75rem;
+      padding: 0;
+      max-width: min(720px, 94vw);
+      width: 100%;
+      max-height: 88vh;
+      background-color: var(--card, #FFFFFF);
+      color: var(--foreground, #2B2118);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+      overflow: hidden;
+    }
+    dialog.storybook-dialog::backdrop {
+      background-color: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(3px);
+    }
+
+    /* Motion opt-in */
+    @keyframes gentleHop {
+      0%, 100% { transform: translateY(0) scale(1); }
+      45% { transform: translateY(-11px) scale(1.08); }
+    }
+    @keyframes gentleWiggle {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    @keyframes confettiPop {
+      0% { transform: translateY(0) scale(0.4) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(-95px) scale(1.15) rotate(240deg); opacity: 0; }
+    }
+    @keyframes mascotFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      body:not(.reduce-motion) .anim-hop { animation: gentleHop 440ms ease-out; }
+      body:not(.reduce-motion) .anim-wiggle { animation: gentleWiggle 320ms ease-in-out; }
+      body:not(.reduce-motion) .anim-confetti { animation: confettiPop 900ms ease-out forwards; }
+      body:not(.reduce-motion) .anim-float { animation: mascotFloat 2.8s ease-in-out infinite; }
+    }
+
+    body.reduce-motion .scale-beam-group,
+    body.reduce-motion .manip-item,
+    body.reduce-motion .hub-card {
+      transition: opacity 120ms ease, background-color 120ms ease;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (forced-colors: active) {
+      .meadow-panel,
+      .hub-card,
+      .btn-chunky,
+      .btn-answer,
+      .play-stage,
+      .ten-frame,
+      .train-car,
+      dialog.storybook-dialog {
+        border: 2px solid CanvasText;
+        box-shadow: none;
+      }
+      .btn-answer.is-correct,
+      .manip-item.is-counted {
+        outline: 3px solid Highlight;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .ten-frame {
+        grid-template-columns: repeat(5, minmax(46px, 1fr));
+        gap: 0.3rem;
+        padding: 0.45rem;
+      }
+      .manip-item {
+        width: 56px;
+        height: 54px;
+      }
+      .btn-answer {
+        min-height: 68px;
+        min-width: 74px;
+        font-size: 1.7rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Shared Storybook Gradient & Lighting Palette (single unique defs so zero duplicate IDs across repeated SVGs) -->
+  <svg style="position:absolute; width:0; height:0; overflow:hidden; pointer-events:none;" aria-hidden="true" focusable="false">
+    <defs>
+      <radialGradient id="g-fur-cream" cx="40%" cy="30%" r="70%">
+        <stop offset="0%" stop-color="#FFFFFF"/>
+        <stop offset="65%" stop-color="#FFF4E4"/>
+        <stop offset="100%" stop-color="#F5DFC2"/>
+      </radialGradient>
+      <linearGradient id="g-apple-red" x1="20%" y1="10%" x2="80%" y2="95%">
+        <stop offset="0%" stop-color="#FB7185"/>
+        <stop offset="45%" stop-color="#EF4444"/>
+        <stop offset="100%" stop-color="#B91C1C"/>
+      </linearGradient>
+      <linearGradient id="g-apple-green" x1="20%" y1="10%" x2="85%" y2="95%">
+        <stop offset="0%" stop-color="#86EFAC"/>
+        <stop offset="50%" stop-color="#22C55E"/>
+        <stop offset="100%" stop-color="#15803D"/>
+      </linearGradient>
+      <linearGradient id="g-berry" x1="25%" y1="10%" x2="80%" y2="95%">
+        <stop offset="0%" stop-color="#FB7185"/>
+        <stop offset="55%" stop-color="#E11D48"/>
+        <stop offset="100%" stop-color="#9F1239"/>
+      </linearGradient>
+      <radialGradient id="g-tangerine" cx="35%" cy="30%" r="70%">
+        <stop offset="0%" stop-color="#FDE047"/>
+        <stop offset="40%" stop-color="#FB923C"/>
+        <stop offset="100%" stop-color="#EA580C"/>
+      </radialGradient>
+      <linearGradient id="g-gold" x1="15%" y1="10%" x2="85%" y2="90%">
+        <stop offset="0%" stop-color="#FEF08A"/>
+        <stop offset="50%" stop-color="#FACC15"/>
+        <stop offset="100%" stop-color="#D97706"/>
+      </linearGradient>
+      <linearGradient id="g-sky" x1="20%" y1="10%" x2="85%" y2="95%">
+        <stop offset="0%" stop-color="#7DD3FC"/>
+        <stop offset="55%" stop-color="#0EA5E9"/>
+        <stop offset="100%" stop-color="#0369A1"/>
+      </linearGradient>
+      <linearGradient id="g-ocean" x1="15%" y1="10%" x2="85%" y2="95%">
+        <stop offset="0%" stop-color="#38BDF8"/>
+        <stop offset="55%" stop-color="#0284C7"/>
+        <stop offset="100%" stop-color="#1E3A8A"/>
+      </linearGradient>
+      <linearGradient id="g-violet" x1="15%" y1="10%" x2="85%" y2="95%">
+        <stop offset="0%" stop-color="#E9D5FF"/>
+        <stop offset="50%" stop-color="#C084FC"/>
+        <stop offset="100%" stop-color="#7E22CE"/>
+      </linearGradient>
+      <linearGradient id="g-pink-frost" x1="20%" y1="10%" x2="80%" y2="95%">
+        <stop offset="0%" stop-color="#FCE7F3"/>
+        <stop offset="55%" stop-color="#F472B6"/>
+        <stop offset="100%" stop-color="#DB2777"/>
+      </linearGradient>
+      <linearGradient id="g-wood" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#F59E0B"/>
+        <stop offset="50%" stop-color="#B45309"/>
+        <stop offset="100%" stop-color="#78350F"/>
+      </linearGradient>
+      <linearGradient id="g-dino-green" x1="20%" y1="10%" x2="80%" y2="95%">
+        <stop offset="0%" stop-color="#86EFAC"/>
+        <stop offset="55%" stop-color="#22C55E"/>
+        <stop offset="100%" stop-color="#166534"/>
+      </linearGradient>
+      <linearGradient id="g-dino-teal" x1="20%" y1="10%" x2="80%" y2="95%">
+        <stop offset="0%" stop-color="#5EEAD4"/>
+        <stop offset="55%" stop-color="#14B8A6"/>
+        <stop offset="100%" stop-color="#115E59"/>
+      </linearGradient>
+      <linearGradient id="g-truck-yellow" x1="15%" y1="10%" x2="85%" y2="95%">
+        <stop offset="0%" stop-color="#FDE047"/>
+        <stop offset="55%" stop-color="#F59E0B"/>
+        <stop offset="100%" stop-color="#B45309"/>
+      </linearGradient>
+      <linearGradient id="g-capy" x1="20%" y1="10%" x2="80%" y2="95%">
+        <stop offset="0%" stop-color="#D6A36E"/>
+        <stop offset="55%" stop-color="#A16207"/>
+        <stop offset="100%" stop-color="#713F12"/>
+      </linearGradient>
+      <linearGradient id="g-panda" x1="20%" y1="10%" x2="80%" y2="95%">
+        <stop offset="0%" stop-color="#FB923C"/>
+        <stop offset="55%" stop-color="#EA580C"/>
+        <stop offset="100%" stop-color="#9A3412"/>
+      </linearGradient>
+      <linearGradient id="g-rocket" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#FFFFFF"/>
+        <stop offset="65%" stop-color="#E2E8F0"/>
+        <stop offset="100%" stop-color="#94A3B8"/>
+      </linearGradient>
+      <linearGradient id="g-clock-bezel" x1="10%" y1="10%" x2="90%" y2="90%">
+        <stop offset="0%" stop-color="#FDE68A"/>
+        <stop offset="50%" stop-color="#F59E0B"/>
+        <stop offset="100%" stop-color="#B45309"/>
+      </linearGradient>
+      <linearGradient id="g-donut-dough" x1="20%" y1="10%" x2="80%" y2="95%">
+        <stop offset="0%" stop-color="#FDE68A"/>
+        <stop offset="55%" stop-color="#F59E0B"/>
+        <stop offset="100%" stop-color="#B45309"/>
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <a href="#main-content" class="skip-link">跳到主要遊戲內容</a>
+  <div id="sr-status" role="status" aria-live="polite" aria-atomic="true" class="sr-only"></div>
+
+  <div class="max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col gap-5">
+    <!-- Top Header -->
+    <header class="meadow-panel px-4 py-3 sm:px-6 sm:py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <button id="btn-home-logo" type="button" class="btn-chunky btn-soft !px-3 !py-1.5 !rounded-2xl" aria-label="回到小小數學樂園首頁">
+          <span class="inline-flex items-center justify-center w-10 h-10 art-shadow" aria-hidden="true" id="header-mascot-icon"></span>
+          <span class="text-lg sm:text-xl font-black tracking-tight truncate">小小數學樂園</span>
+        </button>
+      </div>
+
+      <nav aria-label="功能與工具列" class="flex flex-wrap items-center gap-2">
+        <button id="btn-toggle-voice" type="button" class="btn-chunky btn-soft !px-3.5 text-sm sm:text-base" aria-pressed="true" aria-label="切換語音朗讀">
+          <span aria-hidden="true" id="icon-voice">🔊</span>
+          <span id="label-voice">語音開</span>
+        </button>
+        <button id="btn-toggle-sfx" type="button" class="btn-chunky btn-soft !px-3.5 text-sm sm:text-base" aria-pressed="true" aria-label="切換遊戲音效">
+          <span aria-hidden="true" id="icon-sfx">🎵</span>
+          <span id="label-sfx">音效開</span>
+        </button>
+        <button id="btn-open-stickers" type="button" class="btn-chunky !px-3.5 text-sm sm:text-base" style="background-color:#FEF3C7; color:#78350F; border-color:#F59E0B; box-shadow:0 4px 0 #D97706;" aria-haspopup="dialog">
+          <span class="w-5 h-5 inline-flex" aria-hidden="true" id="header-star-svg"></span>
+          <span>貼紙冊</span>
+          <span id="sticker-count-pill" class="tabular-nums px-2 py-0.5 rounded-full text-xs font-black" style="background-color:#78350F; color:#FEF3C7;">0/18</span>
+        </button>
+        <button id="btn-open-parent" type="button" class="btn-chunky btn-soft !px-3.5 text-sm sm:text-base" aria-haspopup="dialog">
+          <span aria-hidden="true">⚙️</span>
+          <span>家長</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- Main Interactive Stage -->
+    <main id="main-content" tabindex="-1" class="flex flex-col gap-5">
+      <!-- HOME VIEW -->
+      <section id="view-home" aria-labelledby="home-heading" class="flex flex-col gap-5">
+        <div class="meadow-panel p-5 sm:p-6 flex flex-col gap-5">
+          <div class="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
+            <div id="home-mascot" class="shrink-0 w-28 h-28 sm:w-32 sm:h-32 flex items-center justify-center anim-float art-shadow" aria-hidden="true"></div>
+            <div class="flex-1 text-center sm:text-left min-w-0">
+              <h1 id="home-heading" class="text-2xl sm:text-3xl font-black tracking-tight">
+                嗨！歡迎來到小小數學樂園！
+              </h1>
+              <p id="home-greeting" class="mt-1.5 text-base sm:text-lg text-[var(--muted-foreground,#5C4B3B)] font-medium">
+                我是米米兔，帶著恐龍、工程車、水豚君和可愛水果，陪你邊玩邊學數學、收集 18 張精緻貼紙！
+              </p>
+              <div class="mt-3 flex flex-wrap items-center justify-center sm:justify-start gap-2.5 text-sm font-bold">
+                <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full" style="background-color:#FEF3C7; color:#78350F; border:1.5px solid #F59E0B;">
+                  <span class="w-4 h-4 inline-flex" aria-hidden="true" id="home-star-icon"></span>
+                  <span>已獲得 <strong id="home-stars" class="tabular-nums">0</strong> 顆星星</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full" style="background-color:#DCFCE7; color:#14532D; border:1.5px solid #22C55E;">
+                  <span class="w-4 h-4 inline-flex" aria-hidden="true" id="home-trophy-icon"></span>
+                  <span>完成 <strong id="home-rounds" class="tabular-nums">0</strong> 次探險</span>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Age Stage Selector with custom illustrated badges -->
+          <div class="pt-4 border-t border-[var(--border,#EADBC8)]">
+            <h2 class="text-base font-extrabold mb-3 flex items-center gap-2">
+              <span>選擇小朋友的年齡階段</span>
+            </h2>
+            <div id="age-selector" role="group" aria-label="年齡分級選擇" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <button type="button" data-age="3-4" class="age-btn btn-chunky !justify-start !px-3.5 !py-2.5 text-left" aria-pressed="true">
+                <span id="badge-age-3-4" class="w-12 h-12 shrink-0 inline-flex items-center justify-center art-shadow" aria-hidden="true"></span>
+                <span class="flex flex-col leading-snug">
+                  <span class="text-base font-black">3–4 歲 萌芽班</span>
+                  <span class="text-xs font-bold opacity-90">數 1–6 · 多與少 · 認識形狀</span>
+                </span>
+              </button>
+              <button type="button" data-age="5" class="age-btn btn-chunky !justify-start !px-3.5 !py-2.5 text-left" aria-pressed="false">
+                <span id="badge-age-5" class="w-12 h-12 shrink-0 inline-flex items-center justify-center art-shadow" aria-hidden="true"></span>
+                <span class="flex flex-col leading-snug">
+                  <span class="text-base font-black">5 歲 探索班</span>
+                  <span class="text-xs font-bold opacity-90">十格陣 1–10 · 加減法 · 整點</span>
+                </span>
+              </button>
+              <button type="button" data-age="6-7" class="age-btn btn-chunky !justify-start !px-3.5 !py-2.5 text-left" aria-pressed="false">
+                <span id="badge-age-6-7" class="w-12 h-12 shrink-0 inline-flex items-center justify-center art-shadow" aria-hidden="true"></span>
+                <span class="flex flex-col leading-snug">
+                  <span class="text-base font-black">6–7 歲 冒險班</span>
+                  <span class="text-xs font-bold opacity-90">20 以內加減 · 數字規律 · 半點</span>
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6 Interactive Game Cards -->
+        <section aria-labelledby="games-heading">
+          <h2 id="games-heading" class="text-xl font-black mb-3 px-1">
+            選一個數學關卡出發探險！
+          </h2>
+          <div id="game-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+      </section>
+
+      <!-- GAME PLAY VIEW -->
+      <section id="view-game" aria-labelledby="game-title-heading" hidden class="flex flex-col gap-4">
+        <div class="meadow-panel px-4 py-3 sm:px-5 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <button id="btn-back-home" type="button" class="btn-chunky btn-soft !px-4 text-base">
+              <span aria-hidden="true">⬅</span>
+              <span>回選單</span>
+            </button>
+            <div class="flex items-center gap-2.5">
+              <span id="game-header-icon" class="w-11 h-10 inline-flex items-center justify-center shrink-0 art-shadow" aria-hidden="true"></span>
+              <div>
+                <h1 id="game-title-heading" class="text-lg sm:text-xl font-black leading-tight">遊戲名稱</h1>
+                <p id="game-age-subtitle" class="text-xs sm:text-sm font-bold text-[var(--muted-foreground,#5C4B3B)]">階段說明</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2" role="group" aria-label="本回合進度">
+            <span id="round-progress-text" class="text-sm font-extrabold tabular-nums text-[var(--muted-foreground,#5C4B3B)] mr-1">第 1 / 5 題</span>
+            <div id="round-stars" class="flex items-center gap-1.5" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <div class="meadow-panel p-4 sm:p-6 flex flex-col gap-5 relative overflow-hidden">
+          <!-- Mascot Speech Bubble & Read-Aloud -->
+          <div class="flex flex-col sm:flex-row items-center gap-3 sm:gap-4">
+            <div id="game-mascot" class="w-20 h-20 sm:w-24 sm:h-24 shrink-0 flex items-center justify-center art-shadow" aria-hidden="true"></div>
+            <div class="flex-1 w-full flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3" style="background-color:#FFF7ED; color:#7C2D12; border:2px solid #FDBA74;">
+              <p id="question-prompt" class="text-lg sm:text-2xl font-black leading-snug flex-1 min-w-[180px]">
+                題目載入中…
+              </p>
+              <button id="btn-read-aloud" type="button" class="btn-chunky btn-orange !px-4 !py-2 text-sm sm:text-base shrink-0">
+                <span aria-hidden="true">🔊</span>
+                <span>再念一次</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Play Stage -->
+          <div id="play-stage" class="play-stage p-4 sm:p-6 min-h-[225px] flex flex-col items-center justify-center gap-4 relative"></div>
+
+          <!-- Helper Bar -->
+          <div id="helper-bar" class="flex flex-wrap items-center justify-center gap-3 empty:hidden"></div>
+
+          <!-- Feedback Banner -->
+          <div id="feedback-banner" class="min-h-[44px] flex items-center justify-center text-center text-base sm:text-lg font-extrabold rounded-xl px-4 py-2 transition-colors" aria-hidden="true"></div>
+
+          <!-- Answer Choices Area -->
+          <div id="choices-area" role="group" aria-label="答案選項" class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 pt-1"></div>
+
+          <!-- Next Question Button -->
+          <div id="next-action-bar" class="flex justify-center hidden">
+            <button id="btn-next-question" type="button" class="btn-chunky btn-primary !px-8 !py-3.5 text-lg sm:text-xl">
+              <span id="next-btn-label">下一題</span>
+              <span aria-hidden="true">➜</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ROUND CELEBRATION VIEW -->
+      <section id="view-celebrate" aria-labelledby="celebrate-heading" hidden class="meadow-panel p-6 sm:p-8 text-center flex flex-col items-center gap-5">
+        <div id="celebrate-mascot" class="w-32 h-32 flex items-center justify-center anim-hop art-shadow" aria-hidden="true"></div>
+        <div>
+          <h1 id="celebrate-heading" class="text-2xl sm:text-3xl font-black">太棒了！探險大成功！</h1>
+          <p id="celebrate-message" class="mt-2 text-base sm:text-lg font-bold text-[var(--muted-foreground,#5C4B3B)]">
+            你完成了 5 題挑戰，獲得一張新貼紙！
+          </p>
+        </div>
+
+        <div id="unlocked-sticker-card" class="rounded-3xl p-6 flex flex-col items-center gap-2.5 min-w-[240px]" style="background-color:#FEF3C7; color:#78350F; border:3px solid #F59E0B;">
+          <div id="unlocked-sticker-svg" class="w-28 h-28 flex items-center justify-center sticker-vinyl" aria-hidden="true"></div>
+          <div id="unlocked-sticker-name" class="text-xl font-black">新貼紙</div>
+          <div id="unlocked-sticker-tag" class="text-xs font-extrabold px-3 py-1 rounded-full" style="background-color:#78350F; color:#FEF3C7;">已收入貼紙冊</div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 mt-2">
+          <button id="btn-play-again" type="button" class="btn-chunky btn-primary !px-7 !py-3.5 text-lg">
+            <span>再玩一次</span>
+          </button>
+          <button id="btn-celebrate-stickers" type="button" class="btn-chunky !px-6 !py-3.5 text-lg" style="background-color:#FEF3C7; color:#78350F; border-color:#F59E0B; box-shadow:0 5px 0 #D97706;" aria-haspopup="dialog">
+            <span>看我的貼紙冊</span>
+          </button>
+          <button id="btn-celebrate-home" type="button" class="btn-chunky btn-soft !px-6 !py-3.5 text-lg">
+            <span>換別的遊戲</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="text-center text-xs sm:text-sm text-[var(--muted-foreground,#6B5A48)] py-2">
+      小小數學樂園 · 繪本插畫版 · 專為 3–7 歲小朋友打造 · 支援觸控、滑鼠、鍵盤與繁中語音朗讀
+    </footer>
+  </div>
+
+  <!-- STICKER ALBUM MODAL -->
+  <dialog id="dialog-stickers" class="storybook-dialog" aria-labelledby="stickers-dialog-title">
+    <div class="flex items-center justify-between px-5 py-4 border-b border-[var(--border,#EADBC8)]">
+      <div>
+        <h2 id="stickers-dialog-title" class="text-xl font-black flex items-center gap-2">
+          <span>我的精緻貼紙寶盒</span>
+        </h2>
+        <p id="stickers-subtitle" class="text-sm font-bold text-[var(--muted-foreground,#5C4B3B)]">每完成一輪 5 題探險，就會解鎖一張新貼紙喔！</p>
+      </div>
+      <button id="btn-close-stickers" type="button" class="btn-chunky btn-soft !px-3.5" aria-label="關閉貼紙寶盒">
+        <span aria-hidden="true">✕</span>
+        <span>關閉</span>
+      </button>
+    </div>
+    <div class="p-5 overflow-y-auto max-h-[68vh]">
+      <div id="sticker-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3.5"></div>
+    </div>
+  </dialog>
+
+  <!-- PARENT CORNER MODAL -->
+  <dialog id="dialog-parent" class="storybook-dialog" aria-labelledby="parent-dialog-title">
+    <div class="flex items-center justify-between px-5 py-4 border-b border-[var(--border,#EADBC8)]">
+      <div>
+        <h2 id="parent-dialog-title" class="text-xl font-black flex items-center gap-2">
+          <span>家長小角落</span>
+        </h2>
+        <p class="text-sm font-bold text-[var(--muted-foreground,#5C4B3B)]">調整語音、動畫偏好，並查看小朋友的練習紀錄</p>
+      </div>
+      <button id="btn-close-parent" type="button" class="btn-chunky btn-soft !px-3.5" aria-label="關閉家長小角落">
+        <span aria-hidden="true">✕</span>
+        <span>關閉</span>
+      </button>
+    </div>
+    <div class="p-5 overflow-y-auto max-h-[70vh] flex flex-col gap-5">
+      <section aria-labelledby="parent-stats-heading">
+        <h3 id="parent-stats-heading" class="text-base font-black mb-2.5">各主題練習紀錄</h3>
+        <div id="parent-stats-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+      </section>
+
+      <section aria-labelledby="parent-settings-heading" class="pt-4 border-t border-[var(--border,#EADBC8)] flex flex-col gap-3">
+        <h3 id="parent-settings-heading" class="text-base font-black">陪伴設定</h3>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl border border-[var(--border,#EADBC8)]">
+          <div>
+            <div class="font-extrabold text-sm">語音朗讀速度</div>
+            <div class="text-xs text-[var(--muted-foreground,#5C4B3B)]">3–4 歲小朋友建議使用「慢速清楚」</div>
+          </div>
+          <div class="flex gap-2" role="group" aria-label="語音速度">
+            <button type="button" id="btn-rate-slow" class="btn-chunky btn-soft !px-3.5 !min-h-[44px] text-sm" aria-pressed="true">慢速</button>
+            <button type="button" id="btn-rate-normal" class="btn-chunky btn-soft !px-3.5 !min-h-[44px] text-sm" aria-pressed="false">正常</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl border border-[var(--border,#EADBC8)]">
+          <div>
+            <div class="font-extrabold text-sm">減少動態動畫</div>
+            <div class="text-xs text-[var(--muted-foreground,#5C4B3B)]">關閉彈跳與漂浮動畫，畫面更穩定</div>
+          </div>
+          <button type="button" id="btn-toggle-motion" class="btn-chunky btn-soft !px-4 !min-h-[44px] text-sm" aria-pressed="false">目前：開啟動畫</button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl border border-[var(--border,#EADBC8)]">
+          <div>
+            <div class="font-extrabold text-sm">自動語音讀題</div>
+            <div class="text-xs text-[var(--muted-foreground,#5C4B3B)]">每換新題目自動用中文念出來</div>
+          </div>
+          <button type="button" id="btn-toggle-autospeak" class="btn-chunky btn-soft !px-4 !min-h-[44px] text-sm" aria-pressed="true">目前：開啟</button>
+        </div>
+      </section>
+
+      <section aria-labelledby="parent-reset-heading" class="pt-4 border-t border-[var(--border,#EADBC8)] flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 id="parent-reset-heading" class="text-sm font-black">清除紀錄與貼紙</h3>
+          <p class="text-xs text-[var(--muted-foreground,#5C4B3B)]">重新開始收集星星與貼紙</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-reset-request" type="button" class="btn-chunky btn-soft !px-4 !min-h-[44px] text-sm">重設進度</button>
+          <button id="btn-reset-confirm" type="button" class="btn-chunky !px-4 !min-h-[44px] text-sm hidden" style="background-color:#B91C1C; color:#FFFFFF; box-shadow:0 4px 0 #7F1D1D;">確定要清除嗎？</button>
+        </div>
+      </section>
+    </div>
+  </dialog>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================
+       * 1. PERSISTENT STATE & SETTINGS
+       * ========================================================= */
+      const STORAGE_KEY = 'little_math_meadow_v2';
+
+      const defaultState = {
+        age: '3-4',
+        voiceOn: true,
+        autoSpeak: true,
+        sfxOn: true,
+        speechRate: 0.85,
+        reduceMotion: false,
+        stars: 0,
+        roundsCompleted: 0,
+        unlockedStickers: [],
+        topicCounts: {
+          count: 0,
+          compare: 0,
+          add: 0,
+          sub: 0,
+          pattern: 0,
+          clock: 0
+        }
+      };
+
+      function cloneDefaultState() {
+        return JSON.parse(JSON.stringify(defaultState));
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('little_math_meadow_v1');
+          if (!raw) return cloneDefaultState();
+          const parsed = JSON.parse(raw);
+          return {
+            ...cloneDefaultState(),
+            ...parsed,
+            topicCounts: {
+              ...defaultState.topicCounts,
+              ...(parsed.topicCounts || {})
+            },
+            unlockedStickers: Array.isArray(parsed.unlockedStickers) ? parsed.unlockedStickers : []
+          };
+        } catch (e) {
+          return cloneDefaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        } catch (e) {}
+      }
+
+      let appState = loadState();
+
+      const ROUND_LENGTH = 5;
+      let session = {
+        gameId: null,
+        index: 0,
+        questionToken: 0,
+        answered: false,
+        question: null,
+        usedKeys: new Set(),
+        autoTimer: null,
+        countWalkTimer: null,
+        countedSet: new Set(),
+        flownSet: new Set(),
+        combined: false,
+        clockUserHour: 3,
+        clockUserMin: 0
+      };
+
+      /* =========================================================
+       * 2. AUDIO ENGINE (Web Audio API Marimba + zh-TW Speech)
+       * ========================================================= */
+      let audioCtx = null;
+
+      function ensureAudioCtx() {
+        if (!appState.sfxOn) return null;
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return null;
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          return audioCtx;
+        } catch (e) { return null; }
+      }
+
+      function playTone(freq, durationSec, type, volume, delaySec) {
+        const ctx = ensureAudioCtx();
+        if (!ctx) return;
+        const start = ctx.currentTime + (delaySec || 0);
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type || 'sine';
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.exponentialRampToValueAtTime(volume || 0.16, start + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + durationSec);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + durationSec + 0.02);
+      }
+
+      const SCALE_FREQS = [
+        261.63, 293.66, 329.63, 349.23, 392.00, 440.00, 493.88,
+        523.25, 587.33, 659.25, 698.46, 783.99, 880.00, 987.77, 1046.50
+      ];
+
+      function playCountNote(n) {
+        const idx = Math.max(0, Math.min(SCALE_FREQS.length - 1, (n - 1) % SCALE_FREQS.length));
+        playTone(SCALE_FREQS[idx], 0.22, 'triangle', 0.18, 0);
+      }
+      function playPop() {
+        playTone(490, 0.08, 'sine', 0.14, 0);
+        playTone(660, 0.1, 'sine', 0.12, 0.045);
+      }
+      function playWhoosh() {
+        playTone(540, 0.12, 'sine', 0.12, 0);
+        playTone(360, 0.16, 'sine', 0.1, 0.07);
+      }
+      function playSuccess() {
+        playTone(523.25, 0.18, 'triangle', 0.18, 0);
+        playTone(659.25, 0.18, 'triangle', 0.18, 0.09);
+        playTone(783.99, 0.22, 'triangle', 0.2, 0.18);
+        playTone(1046.5, 0.36, 'sine', 0.18, 0.28);
+      }
+      function playGentleTryAgain() {
+        playTone(310, 0.14, 'sine', 0.13, 0);
+        playTone(270, 0.18, 'sine', 0.11, 0.11);
+      }
+      function playFanfare() {
+        const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+        const times = [0, 0.11, 0.22, 0.34, 0.50, 0.62];
+        const durs  = [0.14, 0.14, 0.14, 0.2, 0.14, 0.45];
+        notes.forEach((f, i) => playTone(f, durs[i], 'triangle', 0.2, times[i]));
+      }
+
+      function speak(text, force) {
+        if (!text) return;
+        if (!force && !appState.voiceOn) return;
+        if (typeof window.speechSynthesis === 'undefined') return;
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = 'zh-TW';
+          utter.rate = appState.speechRate || 0.85;
+          utter.pitch = 1.08;
+          const voices = window.speechSynthesis.getVoices();
+          const zhVoice =
+            voices.find(v => v.lang && v.lang.toLowerCase().includes('zh-tw')) ||
+            voices.find(v => v.lang && v.lang.toLowerCase().includes('zh-hk')) ||
+            voices.find(v => v.lang && v.lang.toLowerCase().startsWith('zh'));
+          if (zhVoice) utter.voice = zhVoice;
+          window.speechSynthesis.speak(utter);
+        } catch (e) {}
+      }
+
+      function announceSR(msg) {
+        const el = document.getElementById('sr-status');
+        if (!el) return;
+        el.textContent = '';
+        setTimeout(() => { el.textContent = msg; }, 40);
+      }
+
+      /* =========================================================
+       * 3. REFINED STORYBOOK SVG ARTWORK LIBRARY
+       *    (Multi-layered gradients, rim highlights, charming details)
+       * ========================================================= */
+
+      /* --- UI Micro Icons (Stars, Trophy, Magnifier) --- */
+      function uiStarSVG(filled) {
+        return filled
+          ? `<svg viewBox="0 0 40 40" class="w-full h-full" aria-hidden="true">
+              <polygon points="20,3 25,14 37,15.5 28,24 30.5,36 20,30 9.5,36 12,24 3,15.5 15,14" fill="url(#g-gold)" stroke="#B45309" stroke-width="2.2" stroke-linejoin="round"/>
+              <path d="M20 7 L22.5 13 L15 15 Z" fill="#FEF9C3" opacity="0.75"/>
+            </svg>`
+          : `<svg viewBox="0 0 40 40" class="w-full h-full" aria-hidden="true">
+              <polygon points="20,4 24.8,14.2 36,15.8 27.6,23.8 29.8,35 20,29.5 10.2,35 12.4,23.8 4,15.8 15.2,14.2" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2.2" stroke-linejoin="round"/>
+            </svg>`;
+      }
+
+      function uiTrophySVG() {
+        return `<svg viewBox="0 0 40 40" class="w-full h-full" aria-hidden="true">
+          <path d="M11 8 H29 V18 C29 24 25 27 20 27 C15 27 11 24 11 18 Z" fill="url(#g-gold)" stroke="#92400E" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M11 11 H6 C6 17 8 20 12 20 M29 11 H34 C34 17 32 20 28 20" fill="none" stroke="#B45309" stroke-width="2.4" stroke-linecap="round"/>
+          <rect x="17.5" y="27" width="5" height="5" fill="#D97706"/>
+          <rect x="12" y="32" width="16" height="4.5" rx="2" fill="#92400E"/>
+          <circle cx="20" cy="17" r="3" fill="#FEF9C3"/>
+        </svg>`;
+      }
+
+      /* --- Mascot: Mimi the Explorer Bunny (Storybook Grade, 120x120) --- */
+      function bunnySVG(mood) {
+        const isCheer = mood === 'cheer';
+        const isEnc = mood === 'encourage';
+        const eyes = isCheer
+          ? `<path d="M40 57 Q46 50 52 57" fill="none" stroke="#2B2118" stroke-width="3.4" stroke-linecap="round"/>
+             <path d="M68 57 Q74 50 80 57" fill="none" stroke="#2B2118" stroke-width="3.4" stroke-linecap="round"/>`
+          : `<ellipse cx="46" cy="56" rx="5.2" ry="6" fill="#2B2118"/>
+             <circle cx="44" cy="53.5" r="2.1" fill="#FFFFFF"/>
+             <circle cx="48" cy="58" r="1" fill="#FFFFFF" opacity="0.8"/>
+             <ellipse cx="74" cy="56" rx="5.2" ry="6" fill="#2B2118"/>
+             <circle cx="72" cy="53.5" r="2.1" fill="#FFFFFF"/>
+             <circle cx="76" cy="58" r="1" fill="#FFFFFF" opacity="0.8"/>`;
+        const mouth = isCheer
+          ? `<path d="M51 69 Q60 81 69 69 Z" fill="#F43F5E" stroke="#451A03" stroke-width="2.4" stroke-linejoin="round"/>
+             <path d="M55 75 Q60 72 65 75" fill="#FDA4AF"/>`
+          : isEnc
+            ? `<path d="M53 71 Q60 76 67 71" fill="none" stroke="#451A03" stroke-width="2.8" stroke-linecap="round"/>`
+            : `<path d="M52 68 Q56 74 60 69 Q64 74 68 68" fill="none" stroke="#451A03" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+        const wandAndSparkles = isCheer
+          ? `<g>
+              <line x1="94" y1="88" x2="106" y2="54" stroke="#B45309" stroke-width="4" stroke-linecap="round"/>
+              <polygon points="107,40 110,48 118,49 112,54 114,62 107,58 100,62 102,54 96,49 104,48" fill="url(#g-gold)" stroke="#B45309" stroke-width="1.6" stroke-linejoin="round"/>
+              <path d="M12 30 L15 22 L18 30 L26 33 L18 36 L15 44 L12 36 L4 33 Z" fill="#FACC15"/>
+              <circle cx="22" cy="18" r="3" fill="#FB7185"/>
+              <circle cx="96" cy="24" r="3.2" fill="#38BDF8"/>
+            </g>`
+          : `<circle cx="96" cy="26" r="2.6" fill="#FACC15" opacity="0.8"/>`;
+
+        return `<svg viewBox="0 0 120 120" class="w-full h-full" aria-hidden="true">
+          ${wandAndSparkles}
+          <!-- Left & Right Ears with layered shading -->
+          <g transform="rotate(${isEnc ? -18 : -11} 42 30)">
+            <ellipse cx="42" cy="28" rx="11.5" ry="26" fill="url(#g-fur-cream)" stroke="#78350F" stroke-width="2.8"/>
+            <ellipse cx="42" cy="29" rx="6" ry="17" fill="#FBCFE8"/>
+            <ellipse cx="41" cy="26" rx="2.5" ry="10" fill="#FDA4AF" opacity="0.55"/>
+          </g>
+          <g transform="rotate(${isCheer ? 18 : 11} 78 30)">
+            <ellipse cx="78" cy="28" rx="11.5" ry="26" fill="url(#g-fur-cream)" stroke="#78350F" stroke-width="2.8"/>
+            <ellipse cx="78" cy="29" rx="6" ry="17" fill="#FBCFE8"/>
+            <ellipse cx="79" cy="26" rx="2.5" ry="10" fill="#FDA4AF" opacity="0.55"/>
+          </g>
+          <!-- Explorer Beret / Sprout Accent -->
+          <ellipse cx="60" cy="36" rx="20" ry="7.5" fill="#0F766E" stroke="#115E59" stroke-width="2.4"/>
+          <path d="M52 33 Q60 27 68 33" fill="#14B8A6"/>
+          <circle cx="60" cy="29" r="3.6" fill="url(#g-gold)" stroke="#92400E" stroke-width="1.5"/>
+          <!-- Fluffy Body & Scarf -->
+          <path d="M35 86 C35 76 85 76 85 86 L88 106 C88 112 76 115 60 115 C44 115 32 112 32 106 Z" fill="#0D9488" stroke="#115E59" stroke-width="2.6"/>
+          <path d="M40 89 Q60 99 80 89 L76 101 Q60 107 44 101 Z" fill="#F97316" stroke="#9A3412" stroke-width="2.2" stroke-linejoin="round"/>
+          <circle cx="60" cy="98" r="4.2" fill="url(#g-gold)" stroke="#92400E" stroke-width="1.5"/>
+          <!-- Paws -->
+          <ellipse cx="34" cy="${isCheer ? 84 : 96}" rx="9" ry="7" transform="rotate(${isCheer ? -30 : 12} 34 ${isCheer ? 84 : 96})" fill="url(#g-fur-cream)" stroke="#78350F" stroke-width="2.4"/>
+          <ellipse cx="86" cy="${isCheer ? 84 : 96}" rx="9" ry="7" transform="rotate(${isCheer ? 30 : -12} 86 ${isCheer ? 84 : 96})" fill="url(#g-fur-cream)" stroke="#78350F" stroke-width="2.4"/>
+          <!-- Head -->
+          <ellipse cx="60" cy="63" rx="33" ry="29" fill="url(#g-fur-cream)" stroke="#78350F" stroke-width="2.8"/>
+          <!-- Forehead fur tuft -->
+          <path d="M55 37 Q60 32 63 38 Q67 34 66 40" fill="none" stroke="#92400E" stroke-width="2" stroke-linecap="round"/>
+          <!-- Soft cheeks & whiskers -->
+          <ellipse cx="36" cy="65" rx="7" ry="4.5" fill="#FDA4AF" opacity="0.72"/>
+          <ellipse cx="84" cy="65" rx="7" ry="4.5" fill="#FDA4AF" opacity="0.72"/>
+          <path d="M26 63 L33 64 M26 68 L33 68 M94 63 L87 64 M94 68 L87 68" stroke="#A16207" stroke-width="1.6" stroke-linecap="round" opacity="0.65"/>
+          ${eyes}
+          <!-- Cute pink nose -->
+          <path d="M56 63 Q60 60 64 63 Q60 67 56 63 Z" fill="#FB7185" stroke="#BE123C" stroke-width="1.2"/>
+          ${mouth}
+        </svg>`;
+      }
+
+      /* --- Age Stage Badges (3 detailed illustrated animal characters) --- */
+      const AGE_BADGE_SVGS = {
+        '3-4': `<svg viewBox="0 0 80 80" class="w-full h-full" aria-hidden="true">
+          <ellipse cx="40" cy="40" rx="34" ry="34" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2.5"/>
+          <!-- Sprout leaf on top -->
+          <path d="M40 16 C40 10 31 7 28 13 C32 17 37 17 40 16 Z" fill="#22C55E" stroke="#15803D" stroke-width="1.6"/>
+          <path d="M40 16 C40 10 49 7 52 13 C48 17 43 17 40 16 Z" fill="#4ADE80" stroke="#15803D" stroke-width="1.6"/>
+          <!-- Baby chick body -->
+          <circle cx="40" cy="39" r="19" fill="url(#g-gold)" stroke="#A16207" stroke-width="2.4"/>
+          <ellipse cx="29" cy="41" rx="3.5" ry="2.2" fill="#FB7185" opacity="0.7"/>
+          <ellipse cx="51" cy="41" rx="3.5" ry="2.2" fill="#FB7185" opacity="0.7"/>
+          <circle cx="33" cy="36" r="2.8" fill="#2B2118"/><circle cx="32" cy="35" r="1" fill="#FFF"/>
+          <circle cx="47" cy="36" r="2.8" fill="#2B2118"/><circle cx="46" cy="35" r="1" fill="#FFF"/>
+          <polygon points="40,39 35,44 45,44" fill="#EA580C" stroke="#9A3412" stroke-width="1.4" stroke-linejoin="round"/>
+          <!-- Cracked eggshell bottom -->
+          <path d="M18 47 L25 53 L32 46 L40 53 L48 46 L55 53 L62 47 C61 63 51 70 40 70 C29 70 19 63 18 47 Z" fill="#FFFFFF" stroke="#B45309" stroke-width="2.4" stroke-linejoin="round"/>
+        </svg>`,
+        '5': `<svg viewBox="0 0 80 80" class="w-full h-full" aria-hidden="true">
+          <ellipse cx="40" cy="40" rx="34" ry="34" fill="#DCFCE7" stroke="#22C55E" stroke-width="2.5"/>
+          <ellipse cx="30" cy="22" rx="6.5" ry="15" transform="rotate(-12 30 22)" fill="url(#g-fur-cream)" stroke="#78350F" stroke-width="2.2"/>
+          <ellipse cx="30" cy="23" rx="3.2" ry="9" transform="rotate(-12 30 23)" fill="#FBCFE8"/>
+          <ellipse cx="50" cy="22" rx="6.5" ry="15" transform="rotate(12 50 22)" fill="url(#g-fur-cream)" stroke="#78350F" stroke-width="2.2"/>
+          <ellipse cx="50" cy="23" rx="3.2" ry="9" transform="rotate(12 50 23)" fill="#FBCFE8"/>
+          <circle cx="40" cy="46" r="19" fill="url(#g-fur-cream)" stroke="#78350F" stroke-width="2.4"/>
+          <circle cx="33" cy="43" r="2.7" fill="#2B2118"/><circle cx="32.2" cy="42.2" r="1" fill="#FFF"/>
+          <circle cx="47" cy="43" r="2.7" fill="#2B2118"/><circle cx="46.2" cy="42.2" r="1" fill="#FFF"/>
+          <ellipse cx="40" cy="48" rx="2.5" ry="1.8" fill="#FB7185"/>
+          <path d="M36 52 Q40 56 44 52" fill="none" stroke="#451A03" stroke-width="2" stroke-linecap="round"/>
+          <!-- Mini Magnifying Glass -->
+          <line x1="60" y1="60" x2="68" y2="68" stroke="#78350F" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="56" cy="56" r="8" fill="#E0F2FE" stroke="#0284C7" stroke-width="2.6"/>
+          <path d="M52 53 Q54 50 58 52" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>`,
+        '6-7': `<svg viewBox="0 0 80 80" class="w-full h-full" aria-hidden="true">
+          <ellipse cx="40" cy="40" rx="34" ry="34" fill="#E0F2FE" stroke="#0284C7" stroke-width="2.5"/>
+          <!-- Fox Ears -->
+          <path d="M22 16 L19 36 L34 28 Z" fill="url(#g-panda)" stroke="#7C2D12" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M23 20 L22 31 L31 27 Z" fill="#FEF3C7"/>
+          <path d="M58 16 L61 36 L46 28 Z" fill="url(#g-panda)" stroke="#7C2D12" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M57 20 L58 31 L49 27 Z" fill="#FEF3C7"/>
+          <!-- Fox Head -->
+          <path d="M18 42 C18 28 28 24 40 24 C52 24 62 28 62 42 C62 54 50 61 40 61 C30 61 18 54 18 42 Z" fill="url(#g-panda)" stroke="#7C2D12" stroke-width="2.4"/>
+          <path d="M19 45 C25 44 34 48 40 61 C28 60 20 53 19 45 Z" fill="#FFF7ED"/>
+          <path d="M61 45 C55 44 46 48 40 61 C52 60 60 53 61 45 Z" fill="#FFF7ED"/>
+          <circle cx="32" cy="41" r="2.8" fill="#1E293B"/><circle cx="31.2" cy="40" r="1" fill="#FFF"/>
+          <circle cx="48" cy="41" r="2.8" fill="#1E293B"/><circle cx="47.2" cy="40" r="1" fill="#FFF"/>
+          <ellipse cx="40" cy="49" rx="3.4" ry="2.4" fill="#1E293B"/>
+          <!-- Star Badge -->
+          <polygon points="40,61 42.5,66 48,66.5 44,70 45,75 40,72 35,75 36,70 32,66.5 37.5,66" fill="url(#g-gold)" stroke="#92400E" stroke-width="1.3" stroke-linejoin="round"/>
+        </svg>`
+      };
+
+      /* --- 6 Game Hub Hero Illustrations (110x86 storybook mini-scenes) --- */
+      const GAME_HERO_SVGS = {
+        count: `<svg viewBox="0 0 110 86" class="w-full h-full" aria-hidden="true">
+          <!-- Woven picnic basket overflowing with glossy fruits -->
+          <circle cx="38" cy="36" r="14" fill="url(#g-apple-red)" stroke="#991B1B" stroke-width="2.2"/>
+          <path d="M38 22 V16 M38 19 Q45 14 48 20 Q43 22 38 19 Z" fill="#16A34A" stroke="#14532D" stroke-width="1.5"/>
+          <ellipse cx="33" cy="32" rx="3" ry="5.5" transform="rotate(-18 33 32)" fill="#FECDD3" opacity="0.7"/>
+          <circle cx="62" cy="34" r="13.5" fill="url(#g-apple-green)" stroke="#166534" stroke-width="2.2"/>
+          <ellipse cx="57" cy="30" rx="2.8" ry="5" transform="rotate(-18 57 30)" fill="#DCFCE7" opacity="0.75"/>
+          <path d="M74 28 C73 37 78 46 83 47 C88 46 93 37 92 28 C90 23 76 23 74 28 Z" fill="url(#g-berry)" stroke="#9F1239" stroke-width="2"/>
+          <path d="M75 26 L80 21 L83 25 L86 21 L91 26 Z" fill="#22C55E"/>
+          <!-- Basket -->
+          <path d="M18 46 H94 L85 74 C83 78 78 80 72 80 H40 C34 80 29 78 27 74 Z" fill="url(#g-wood)" stroke="#78350F" stroke-width="2.6" stroke-linejoin="round"/>
+          <rect x="14" y="42" width="84" height="9" rx="4.5" fill="#FBBF24" stroke="#78350F" stroke-width="2.4"/>
+          <path d="M32 51 L35 79 M50 51 V79 M68 51 V79 M82 51 L79 79 M22 62 H90 M25 72 H87" stroke="#78350F" stroke-width="1.8" opacity="0.55"/>
+          <!-- Floating number medallion -->
+          <circle cx="22" cy="20" r="11" fill="#FFFFFF" stroke="#D97706" stroke-width="2.2"/>
+          <text x="22" y="25" text-anchor="middle" font-size="14" font-weight="900" fill="#B45309">123</text>
+        </svg>`,
+
+        compare: `<svg viewBox="0 0 110 86" class="w-full h-full" aria-hidden="true">
+          <!-- Storybook Balance Scale -->
+          <rect x="34" y="72" width="42" height="9" rx="4" fill="url(#g-wood)" stroke="#451A03" stroke-width="2.2"/>
+          <path d="M49 72 L52 34 H58 L61 72 Z" fill="url(#g-wood)" stroke="#451A03" stroke-width="2.2" stroke-linejoin="round"/>
+          <g transform="rotate(-8 55 34)">
+            <rect x="16" y="30" width="78" height="7" rx="3.5" fill="#FBBF24" stroke="#78350F" stroke-width="2.2"/>
+            <line x1="24" y1="37" x2="17" y2="55" stroke="#78350F" stroke-width="2"/>
+            <line x1="24" y1="37" x2="31" y2="55" stroke="#78350F" stroke-width="2"/>
+            <path d="M11 55 H37 C36 63 31 66 24 66 C17 66 12 63 11 55 Z" fill="#38BDF8" stroke="#0369A1" stroke-width="2.2"/>
+            <circle cx="20" cy="50" r="5" fill="url(#g-apple-red)" stroke="#991B1B" stroke-width="1.4"/>
+            <circle cx="28" cy="50" r="5" fill="url(#g-apple-red)" stroke="#991B1B" stroke-width="1.4"/>
+            <line x1="86" y1="37" x2="79" y2="55" stroke="#78350F" stroke-width="2"/>
+            <line x1="86" y1="37" x2="93" y2="55" stroke="#78350F" stroke-width="2"/>
+            <path d="M73 55 H99 C98 63 93 66 86 66 C79 66 74 63 73 55 Z" fill="#38BDF8" stroke="#0369A1" stroke-width="2.2"/>
+            <circle cx="86" cy="50" r="5" fill="url(#g-gold)" stroke="#B45309" stroke-width="1.4"/>
+          </g>
+          <circle cx="55" cy="34" r="6" fill="url(#g-gold)" stroke="#78350F" stroke-width="2.2"/>
+          <!-- Cute Gator Greater Badge -->
+          <circle cx="55" cy="14" r="11" fill="#DCFCE7" stroke="#15803D" stroke-width="2.2"/>
+          <path d="M51 9 L60 14 L51 19" fill="none" stroke="#15803D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>`,
+
+        add: `<svg viewBox="0 0 110 86" class="w-full h-full" aria-hidden="true">
+          <!-- Magic wand & sparkling fusion -->
+          <circle cx="26" cy="48" r="15" fill="url(#g-apple-red)" stroke="#991B1B" stroke-width="2.4"/>
+          <ellipse cx="21" cy="44" rx="3" ry="5" transform="rotate(-18 21 44)" fill="#FECDD3" opacity="0.7"/>
+          <path d="M26 33 V27 M26 30 Q33 25 35 30 Q30 33 26 30 Z" fill="#16A34A"/>
+          <circle cx="84" cy="48" r="15" fill="url(#g-apple-green)" stroke="#166534" stroke-width="2.4"/>
+          <ellipse cx="79" cy="44" rx="3" ry="5" transform="rotate(-18 79 44)" fill="#DCFCE7" opacity="0.75"/>
+          <path d="M84 33 V27 M84 30 Q91 25 93 30 Q88 33 84 30 Z" fill="#15803D"/>
+          <!-- Glowing Plus Medallion -->
+          <circle cx="55" cy="48" r="16" fill="url(#g-gold)" stroke="#B45309" stroke-width="2.6"/>
+          <path d="M55 39 V57 M46 48 H64" stroke="#78350F" stroke-width="4.5" stroke-linecap="round"/>
+          <!-- Magic sparkles -->
+          <path d="M55 8 L58 16 L66 19 L58 22 L55 30 L52 22 L44 19 L52 16 Z" fill="#FACC15" stroke="#B45309" stroke-width="1.2"/>
+          <circle cx="38" cy="18" r="3" fill="#38BDF8"/><circle cx="72" cy="18" r="3" fill="#FB7185"/>
+        </svg>`,
+
+        sub: `<svg viewBox="0 0 110 86" class="w-full h-full" aria-hidden="true">
+          <!-- Fluffy cloud -->
+          <path d="M18 72 H92 C98 72 100 63 93 61 C92 52 80 50 75 56 C70 47 54 48 51 57 C44 52 33 56 33 63 C26 62 18 66 18 72 Z" fill="#FFFFFF" stroke="#FDA4AF" stroke-width="2"/>
+          <!-- Floating glossy balloons -->
+          <path d="M34 52 Q37 64 31 74" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round"/>
+          <ellipse cx="34" cy="34" rx="15" ry="18" fill="url(#g-berry)" stroke="#9F1239" stroke-width="2.4"/>
+          <ellipse cx="28" cy="28" rx="3.2" ry="6" transform="rotate(-22 28 28)" fill="#FFE4E6" opacity="0.75"/>
+          <path d="M62 46 Q65 58 59 68" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round"/>
+          <ellipse cx="62" cy="28" rx="14" ry="17" fill="url(#g-sky)" stroke="#0369A1" stroke-width="2.4"/>
+          <ellipse cx="56" cy="22" rx="3" ry="5.5" transform="rotate(-22 56 22)" fill="#E0F2FE" opacity="0.8"/>
+          <!-- Flying away balloon with wind trails -->
+          <g transform="translate(88 22) rotate(14)" opacity="0.78">
+            <ellipse cx="0" cy="0" rx="11" ry="13.5" fill="url(#g-gold)" stroke="#B45309" stroke-width="2" stroke-dasharray="3 2"/>
+            <path d="M0 14 Q3 20 -2 25" fill="none" stroke="#94A3B8" stroke-width="1.8"/>
+          </g>
+          <path d="M74 14 Q80 10 86 12" fill="none" stroke="#FB7185" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>`,
+
+        pattern: `<svg viewBox="0 0 110 86" class="w-full h-full" aria-hidden="true">
+          <!-- Puff clouds -->
+          <circle cx="24" cy="14" r="6" fill="#FFFFFF" stroke="#C084FC" stroke-width="1.8"/>
+          <circle cx="34" cy="11" r="8" fill="#FFFFFF" stroke="#C084FC" stroke-width="1.8"/>
+          <!-- Detailed Steam Locomotive -->
+          <rect x="20" y="24" width="9" height="16" rx="2" fill="#334155" stroke="#0F172A" stroke-width="2"/>
+          <rect x="17" y="22" width="15" height="5" rx="2" fill="#EF4444" stroke="#991B1B" stroke-width="1.8"/>
+          <rect x="16" y="38" width="38" height="24" rx="6" fill="url(#g-sky)" stroke="#0C4A6E" stroke-width="2.4"/>
+          <rect x="44" y="24" width="26" height="38" rx="4" fill="url(#g-violet)" stroke="#581C87" stroke-width="2.4"/>
+          <rect x="49" y="30" width="16" height="13" rx="3" fill="#FEF9C3" stroke="#581C87" stroke-width="2"/>
+          <path d="M40 24 H74 L70 18 H44 Z" fill="#F59E0B" stroke="#78350F" stroke-width="2" stroke-linejoin="round"/>
+          <polygon points="16,52 7,64 16,64" fill="#EF4444" stroke="#991B1B" stroke-width="2" stroke-linejoin="round"/>
+          <!-- Mini Pattern Car -->
+          <line x1="70" y1="54" x2="77" y2="54" stroke="#334155" stroke-width="3.5"/>
+          <rect x="77" y="34" width="26" height="28" rx="5" fill="#FEF3C7" stroke="#B45309" stroke-width="2.2"/>
+          <polygon points="90,41 97,55 83,55" fill="url(#g-gold)" stroke="#92400E" stroke-width="1.8" stroke-linejoin="round"/>
+          <!-- Wheels -->
+          <circle cx="28" cy="65" r="8.5" fill="#1E293B" stroke="#0F172A" stroke-width="2"/><circle cx="28" cy="65" r="3.5" fill="#FACC15"/>
+          <circle cx="56" cy="65" r="10" fill="#1E293B" stroke="#0F172A" stroke-width="2"/><circle cx="56" cy="65" r="4" fill="#FACC15"/>
+          <circle cx="90" cy="66" r="7.5" fill="#1E293B" stroke="#0F172A" stroke-width="2"/><circle cx="90" cy="66" r="3" fill="#CBD5E1"/>
+          <line x1="6" y1="76" x2="104" y2="76" stroke="#78350F" stroke-width="4" stroke-linecap="round"/>
+        </svg>`,
+
+        clock: `<svg viewBox="0 0 110 86" class="w-full h-full" aria-hidden="true">
+          <!-- Storybook Twin-Bell Meadow Alarm Clock -->
+          <path d="M24 22 C16 14 26 4 38 11 Z" fill="url(#g-gold)" stroke="#92400E" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M86 22 C94 14 84 4 72 11 Z" fill="url(#g-gold)" stroke="#92400E" stroke-width="2.2" stroke-linejoin="round"/>
+          <line x1="36" y1="68" x2="28" y2="79" stroke="#92400E" stroke-width="5" stroke-linecap="round"/>
+          <line x1="74" y1="68" x2="82" y2="79" stroke="#92400E" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="55" cy="46" r="32" fill="url(#g-clock-bezel)" stroke="#78350F" stroke-width="2.8"/>
+          <circle cx="55" cy="46" r="25" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.6"/>
+          <!-- Hour dots -->
+          <circle cx="55" cy="25" r="2.2" fill="#78350F"/><circle cx="76" cy="46" r="2.2" fill="#78350F"/>
+          <circle cx="55" cy="67" r="2.2" fill="#78350F"/><circle cx="34" cy="46" r="2.2" fill="#78350F"/>
+          <!-- Hands -->
+          <line x1="55" y1="46" x2="55" y2="28" stroke="#1D4ED8" stroke-width="3.6" stroke-linecap="round"/>
+          <line x1="55" y1="46" x2="68" y2="46" stroke="#DC2626" stroke-width="4.4" stroke-linecap="round"/>
+          <circle cx="55" cy="46" r="4" fill="#78350F"/><circle cx="55" cy="46" r="1.6" fill="#FEF08A"/>
+        </svg>`
+      };
+
+      /* --- 18 Rich, Layered Storybook Manipulative Themes (viewBox 0 0 100 88) --- */
+      const ITEM_THEMES = [
+        {
+          id: 'apple', name: '紅蘋果', unit: '顆',
+          svg: () => `<svg viewBox="0 0 100 88" class="w-full h-full art-shadow" aria-hidden="true">
+            <path d="M50 24 C50 14 60 8 70 11 C67 19 60 25 50 24 Z" fill="url(#g-apple-green)" stroke="#14532D" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M52 21 Q60 15 66 13" fill="none" stroke="#DCFCE7" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M50 27 Q49 16 44 12" fill="none" stroke="#78350F" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M50 28 C32 20 15 34 17 55 C19 74 33 82 47 78 C49 77.3 51 77.3 53 78 C67 82 81 74 83 55 C85 34 68 20 50 28 Z" fill="url(#g-apple-red)" stroke="#881337" stroke-width="2.8"/>
+            <ellipse cx="33" cy="43" rx="6" ry="12" transform="rotate(-22 33 43)" fill="#FECDD3" opacity="0.62"/>
+            <circle cx="38" cy="54" r="3.4" fill="#450A0A"/><circle cx="37" cy="52.8" r="1.2" fill="#FFF"/>
+            <circle cx="62" cy="54" r="3.4" fill="#450A0A"/><circle cx="61" cy="52.8" r="1.2" fill="#FFF"/>
+            <ellipse cx="31" cy="60" rx="4.5" ry="2.6" fill="#FDA4AF" opacity="0.75"/>
+            <ellipse cx="69" cy="60" rx="4.5" ry="2.6" fill="#FDA4AF" opacity="0.75"/>
+            <path d="M44 61 Q50 67 56 61" fill="none" stroke="#450A0A" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>`
+        },
+        {
+          id: 'green_apple', name: '青蘋果', unit: '顆',
+          svg: () => `<svg viewBox="0 0 100 88" class="w-full h-full art-shadow" aria-hidden="true">
+            <path d="M50 24 C50 14 60 8 70 11 C67 19 60 25 50 24 Z" fill="#15803D" stroke="#14532D" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M50 27 Q49 16 44 12" fill="none" stroke="#78350F" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M50 28 C32 20 15 34 17 55 C19 74 33 82 47 78 C49 77.3 51 77.3 53 78 C67 82 81 74 83 55 C85 34 68 20 50 28 Z" fill="url(#g-apple-green)" stroke="#14532D" stroke-width="2.8"/>
+            <ellipse cx="33" cy="43" rx="6" ry="12" transform="rotate(-22 33 43)" fill="#DCFCE7" opacity="0.7"/>
+            <circle cx="38" cy="54" r="3.4" fill="#14532D"/><circle cx="37" cy="52.8" r="1.2" fill="#FFF"/>
+            <circle cx="62" cy="54" r="3.4" fill="#14532D"/><circle cx="61" cy="52.8" r="1.2" fill="#FFF"/>
+            <ellipse cx="31" cy="60" rx="4.5" ry="2.6" fill="#BBF7D0" opacity="0.8"/>
+            <ellipse cx="69" cy="60" rx="4.5" ry="2.6" fill="#BBF7D0" opacity="0.8"/>
+            <path d="M44 61 Q50 67 56 61" fill="none" stroke="#14532D" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>`
+        },
+        {
+          id: 'strawberry', name: '甜草莓', unit: '顆',
+          svg: () => `<svg viewBox="0 0 100 88" class="w-full h-full art-shadow" aria-hidden="true">
+            <path d="M23 32 C19 52 34 78 50 81 C66 78 81 52 77 32 C73 20 27 20 23 32 Z" fill="url(#g-berry)" stroke="#881337" stroke-width="2.8"/>
+            <path d="M24 27 L36 16 L45 24 L50 11 L55 24 L64 16 L76 27 L64 33 L50 28 L36 33 Z" fill="url(#g-apple-green)" stroke="#14532D" stroke-width="2.4" stroke-linejoin="round"/>
+            <ellipse cx="35" cy="40" rx="4" ry="8" transform="rotate(-15 35 40)" fill="#FDA4AF" opacity="0.5"/>
+            <ellipse cx="33" cy="52" rx="2.2" ry="3.2" fill="#FEF08A"/><ellipse cx="67" cy="52" rx="2.2" ry="3.2" fill="#FEF08A"/>
+            <ellipse cx="42" cy="67" rx="2.2" ry="3.2" fill="#FEF08A"/><ellipse cx="58" cy="67" rx="2.2" ry="3.2" fill="#FEF08A"/>
+            <ellipse cx="50" cy="73" rx="2.2" ry="3" fill="#FEF08A"/>
+            <circle cx="42" cy="47" r="3.2" fill="#4C0519"/><circle cx="41" cy="46" r="1.1" fill="#FFF"/>
+            <circle cx="58" cy="47" r="3.2" fill="#4C0519"/><circle cx="57" cy="46" r="1.1" fill="#FFF"/>
+            <path d="M46 54 Q50 58.5 54 54" fill="none" stroke="#4C0519" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>`
+        },
+        {
+          id: 'tangerine', name: '蜜柑橘', unit: '顆',
+          svg: () => `<svg viewBox="0 0 100 88" class="w-full h-full art-shadow" aria-hidden="true">
+            <path d="M50 22 V13" stroke="#78350F" stroke-width="4" stroke-linecap="round"/>
+            <path d="M50 18 C58 8 72 9 74 19 C65 25 56 23 50 18 Z" fill="url(#g-apple-green)" stroke="#14532D" stroke-width="2.2"/>
+            <ellipse cx="50" cy="52" rx="34" ry="29" fill="url(#g-tangerine)" stroke="#9A3412" stroke-width="2.8"/>
+            <ellipse cx="35" cy="39" rx="7" ry="11" transform="rotate(-25 35 39)" fill="#FEF08A" opacity="0.55"/>
+            <circle cx="71" cy="44" r="1.6" fill="#C2410C" opacity="0.45"/><circle cx="74" cy="52" r="1.6" fill="#C2410C" opacity="0.45"/>
+            <circle cx="39" cy="53" r="3.3" fill="#431407"/><circle cx="38" cy="52" r="1.2" fill="#FFF"/>
+            <circle cx="61" cy="53" r="3.3" fill="#431407"/><circle cx="60" cy="52" r="1.2" fill="#FFF"/>
+            <path d="M45 60 Q50 65 55 60" fill="none" stroke="#431407" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>`
+        },
+        {
+          id: 'cupcake', name: '杯子蛋糕', unit: '個',
+          svg: () => `<svg viewBox="0 0 100 88" class="w-full h-full art-shadow" aria-hidden="true">
+            <polygon points="24,49 76,49 69,80 31,80" fill="#FDBA74" stroke="#9A3412" stroke-width="2.6" stroke-linejoin="round"/>
+            <path d="M36 50 L38 79 M46 50 L47 79 M54 50 L53 79 M64 50 L62 79" stroke="#C2410C" stroke-width="2" opacity="0.65"/>
+            <path d="M18 49 C16 36 27 29 36 30 C35 20 65 20 64 30 C73 29 84 36 82 49 C74 54 66 49 58 53 C50 49 42 54 34 50 C27 54 22 52 18 49 Z" fill="url(#g-pink-frost)" stroke="#9D174D" stroke-width="2.6" stroke-linejoin="round"/>
+            <path d="M52 14 Q58 6 65 8" fill="none" stroke="#15803D" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="50" cy="18" r="8" fill="url(#g-apple-red)" stroke="#881337" stroke-width="2.2"/>
+            <circle cx="47" cy="15.5" r="2.2" fill="#FECDD3"/>
+            <rect x="31" y="36" width="6" height="3" rx="1.5" transform="rotate(-25 31 36)" fill="#FDE047"/>
+            <rect x="61" y="34" width="6" height="3" rx="1.5" transform="rotate(20 61 34)" fill="#38BDF8"/>
+            <rect x="47" y="40" width="6" height="3" rx="1.5" transform="rotate(-10 47 40)" fill="#4ADE80"/>
+            <circle cx="42" cy="64" r="2.6" fill="#431407"/><circle cx="58" cy="64" r="2.6" fill="#431407"/>
+            <path d="M46 69 Q50 73 54 69" fill="none" stroke="#431407" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>`
+        },
+        {
+          id: 'donut', name: '草莓甜甜圈', unit: '個',
+          svg: () => `<svg viewBox="0 0 100 88" class="w-full h-full art-shadow" aria-hidden="true">
+            <circle cx="50" cy="45" r="34" fill="url(#g-donut-dough)" stroke="#92400E" stroke-width="2.8"/>
+            <path d="M18 40 C20 20 35 12 50 12 C65 12 80 20 82 40 C78 48 70 42 66 49 C62 56 54 46 50 51 C44 56 36 45 31 50 C25 54 19 46 18 40 Z" fill="url(#g-pink-frost)" stroke="#9D174D" stroke-width="2.4" stroke-linejoin="round"/>
+            <circle cx="50" cy="45" r="12" fill="#FFFDF7" stroke="#92400E" stroke-width="2.6"/>
+            <rect x="33" y="22" width="7" height="3.2" rx="1.6" transform="rotate(-30 33 22)" fill="#FDE047"/>
+            <rect x="58" y="20" width="7" height="3.2" rx="1.6" transform="rotate(25 58 20)" fill="#38BDF8"/>
+            <rect x="70" y="34" width="7" height="3.2" rx="1.6" transform="rotate(-15 70 34)" fill="#4ADE80"/>
+            <rect x="24" y="36" width="7" height="3.2" rx="1.6" transform="rotate(18 24 36)" fill="#FFFFFF"/>
+            <rect x="46" y="18" width="7" height="3.2" rx="1.6" fill="#C084FC"/>
+          </svg>`
+        },
+        {
+          id: 'triceratops', name: '三角龍', unit: '隻',
+          svg: () => `<svg viewBox="0 0 100 88" class="w-full h-full art-shadow" aria-hidden="true">
+            <path d="M8 58 Q18 53 28 51" stroke="#15803D" stroke-width="10" stroke-linecap="round"/>
+            <ellipse cx="42" cy="52" rx="23" ry="16" fill="url(#g-dino-green)" stroke="#14532D" stroke-width="2.5"/>
+            <circle cx="34" cy="46" r="3" fill="#15803D" opacity="0.55"/><circle cx="44" cy="43" r="3.6" fill="#15803D" opacity="0.55"/>
+            <rect x="26" y="61" width="9" height="16" rx="3.5" fill="#16A34A" stroke="#14532D" stroke-width="2.2"/>
+            <rect x="48" y="61" width="9" height="16" rx="3.5" fill="#16A34A" stroke="#14532D" stroke-width="2.2"/>
+            <!-- Frill shield -->
+            <path d="M53 22 C69 17 77 32 70 49 L54 46 Z" fill="#16A34A" stroke="#14532D" stroke-width="2.5" stroke-linejoin="round"/>
+            <circle cx="62" cy="27" r="2.2" fill="#FDE047"/><circle cx="67" cy="34" r="2.2" fill="#FDE047"/><circle cx="66" cy="42" r="2.2" fill="#FDE047"/>
+            <!-- Head & 3 Ivory Horns -->
+            <path d="M60 39 H84 C90 39 92 48 86 53 H60 Z" fill="url(#g-dino-green)" stroke="#14532D" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M68 38 L87 24 M70 42 L86 32 M84 40 L93 32" stroke="#FEF9C3" stroke-width="3.6" stroke-linecap="round"/>
+            <circle cx="72" cy="45" r="2.8" fill="#0F172A"/><circle cx="71.2" cy="44" r="1" fill="#FFF"/>
+            <path d="M77 50 Q81 52 84 49" fill="none" stroke="#14532D" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>`
+        },
+        {
+          id: 'stegosaurus', name: '劍龍', unit: '隻',
+          svg: () => `<svg viewBox="0 0 100 88" class="w-full h-full art-shadow" aria-hidden="true">
+            <path d="M29 38 L36 17 L44 35 M44 33 L53 11 L61 32 M61 35 L69 18 L75 38 M19 46 L23 31 L31 41" fill="url(#g-panda)" stroke="#7C2D12" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M11 56 Q20 48 31 48" stroke="#0F766E" stroke-width="9" stroke-linecap="round"/>
+            <path d="M11 54 L5 46 M16 52 L11 43" stroke="#FEF9C3" stroke-width="3" stroke-linecap="round"/>
+            <ellipse cx="51" cy="51" rx="25" ry="16" fill="url(#g-dino-teal)" stroke="#115E59" stroke-width="2.5"/>
+            <ellipse cx="83" cy="53" rx="10" ry="7" fill="url(#g-dino-teal)" stroke="#115E59" stroke-width="2.4"/>
+            <circle cx="86" cy="51" r="2.4" fill="#0F172A"/><circle cx="85.3" cy="50.3" r="0.9" fill="#FFF"/>
+            <rect x="34" y="61" width="9" height="16" rx="3.5" fill="#0F766E" stroke="#115E59" stroke-width="2.2"/>
+            <rect x="57" y="61" width="9" height="16" rx="3.5" fill="#0F766E" stroke="#115E59" stroke-width="2.2"/>
+          </svg>`
+        },
+        {
+          id: 'excavator', name: '挖土機', unit: '台',
+          svg: () => `<svg viewBox="0 0 100 88" class="w-full h-full art-shadow" aria-hidden="true">
+            <rect x="10" y="59" width="48" height="17" rx="8.5" fill="#334155" stroke="#0F172A" stroke-width="2.2"/>
+            <circle cx="20" cy="67.5" r="4.8" fill="#CBD5E1"/><circle cx="34" cy="67.5" r="4.8" fill="#CBD5E1"/><circle cx="48" cy="67.5" r="4.8" fill="#CBD5E1"/>
+            <rect x="14" y="38" width="40" height="21" rx="5" fill="url(#g-truck-yellow)" stroke="#92400E" stroke-width="2.4"/>
+            <rect x="18" y="21" width="24" height="18" rx="4" fill="#FDE047" stroke="#92400E" stroke-width="2.4"/>
+            <rect x="22" y="25" width="15" height="11" rx="2.2" fill="#BAE6FD" stroke="#0369A1" stroke-width="1.8"/>
+            <path d="M47 46 L65 18 L81 37" stroke="#F59E0B" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M47 46 L65 18 L81 37" stroke="#92400E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="65" cy="18" r="4" fill="#334155"/>
+            <path d="M77 36 L92 41 L89 58 C82 59 76 54 75 46 Z" fill="#64748B" stroke="#1E293B" stroke-width="2.2"/>
+            <path d="M89 58 L95 61 M84 58 L88 63 M80 55 L81 61" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>`
+        },
+        {
+          id: 'fire_truck', name: '消防車', unit: '台',
+          svg: () => `<svg viewBox="0 0 100 88" class="w-full h-full art-shadow" aria-hidden="true">
+            <!-- Ladder on roof -->
+            <line x1="14" y1="24" x2="64" y2="24" stroke="#E2E8F0" stroke-width="6" stroke-linecap="round"/>
+            <line x1="14" y1="24" x2="64" y2="24" stroke="#475569" stroke-width="2" stroke-dasharray="4 5"/>
+            <!-- Siren -->
+            <rect x="66" y="18" width="10" height="7" rx="3" fill="#38BDF8" stroke="#0369A1" stroke-width="1.8"/>
+            <!-- Body & Cab -->
+            <rect x="10" y="30" width="52" height="32" rx="5" fill="url(#g-apple-red)" stroke="#7F1D1D" stroke-width="2.4"/>
+            <path d="M62 27 H82 L91 42 V62 H62 Z" fill="url(#g-apple-red)" stroke="#7F1D1D" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M67 32 H79 L85 42 H67 Z" fill="#BAE6FD" stroke="#0369A1" stroke-width="1.8"/>
+            <rect x="10" y="48" width="81" height="5" fill="#FEF08A"/>
+            <rect x="18" y="35" width="18" height="10" rx="2" fill="#E2E8F0" stroke="#475569" stroke-width="1.6"/>
+            <circle cx="27" cy="65" r="10" fill="#1E293B" stroke="#0F172A" stroke-width="2"/><circle cx="27" cy="65" r="4.5" fill="#CBD5E1"/>
+            <circle cx="75" cy="65" r="10" fill="#1E293B" stroke="#0F172A" stroke-width="2"/><circle cx="75" cy="65" r="4.5" fill="#CBD5E1"/>
+          </svg>`
+        },
+        {
+          id: 'rocket', name: '太空火箭', unit: '艘',
+          svg: () => `<svg viewBox="0 0 100 88" class="w-full h-full art-shadow" aria-hidden="true">
+            <path d="M41 62 Q50 84 59 62 Z" fill="#FB923C"/>
+            <path d="M45 62 Q50 75 55 62 Z" fill="#FDE047"/>
+            <polygon points="34,47 18,64 35,60" fill="url(#g-apple-red)" stroke="#881337" stroke-width="2.2" stroke-linejoin="round"/>
+            <polygon points="66,47 82,64 65,60" fill="url(#g-apple-red)" stroke="#881337" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M50 8 C66 21 68 42 64 61 H36 C32 42 34 21 50 8 Z" fill="url(#g-rocket)" stroke="#1E293B" stroke-width="2.6" stroke-linejoin="round"/>
+            <path d="M40 21 H60 C57 15 53 11 50 8 C47 11 43 15 40 21 Z" fill="url(#g-apple-red)"/>
+            <circle cx="50" cy="39" r="9.5" fill="url(#g-sky)" stroke="#0C4A6E" stroke-width="2.6"/>
+            <circle cx="47" cy="36" r="2.6" fill="#E0F2FE"/>
+          </svg>`
+        },
+        {
+          id: 'clownfish', name: '小丑魚', unit: '隻',
+          svg: () => `<svg viewBox="0 0 100 88" class="w-full h-full art-shadow" aria-hidden="true">
+            <path d="M24 46 L9 28 V64 Z" fill="url(#g-tangerine)" stroke="#9A3412" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M46 24 C50 13 62 15 62 25" fill="#FB923C" stroke="#9A3412" stroke-width="2.2"/>
+            <ellipse cx="55" cy="46" rx="32" ry="22" fill="url(#g-tangerine)" stroke="#9A3412" stroke-width="2.6"/>
+            <path d="M39 27 V65 M57 24 V68 M73 30 V62" stroke="#FFFFFF" stroke-width="7.5"/>
+            <path d="M35 28 V64 M43 26 V66 M53 24 V68 M61 24 V68 M69 27 V65" stroke="#1E293B" stroke-width="1.6"/>
+            <circle cx="78" cy="42" r="3.8" fill="#FFFFFF"/><circle cx="79" cy="42" r="2" fill="#0F172A"/>
+            <circle cx="91" cy="24" r="3.2" fill="#BAE6FD" stroke="#0284C7" stroke-width="1.4"/>
+            <circle cx="95" cy="14" r="2.2" fill="#BAE6FD" stroke="#0284C7" stroke-width="1.2"/>
+          </svg>`
+        },
+        {
+          id: 'whale', name: '噴水鯨魚', unit: '隻',
+          svg: () => `<svg viewBox="0 0 100 88" class="w-full h-full art-shadow" aria-hidden="true">
+            <path d="M49 26 Q44 12 34 15 M51 26 Q56 12 66 15" fill="none" stroke="#38BDF8" stroke-width="3.6" stroke-linecap="round"/>
+            <circle cx="32" cy="18" r="2.8" fill="#7DD3FC"/><circle cx="68" cy="18" r="2.8" fill="#7DD3FC"/>
+            <path d="M74 52 L92 38 L89 58 Z" fill="url(#g-ocean)" stroke="#0C4A6E" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M12 52 C12 31 30 24 52 26 C68 28 77 38 77 52 C77 67 62 72 42 72 C22 72 12 65 12 52 Z" fill="url(#g-ocean)" stroke="#0C4A6E" stroke-width="2.6"/>
+            <path d="M18 62 Q38 69 60 62" fill="none" stroke="#E0F2FE" stroke-width="5.5" stroke-linecap="round"/>
+            <circle cx="29" cy="46" r="4" fill="#FFFFFF"/><circle cx="29.8" cy="46" r="2.1" fill="#0F172A"/>
+            <ellipse cx="38" cy="54" rx="4.5" ry="2.6" fill="#FDA4AF" opacity="0.7"/>
+          </svg>`
+        },
+        {
+          id: 'capybara', name: '水豚君', unit: '隻',
+          svg: () => `<svg viewBox="0 0 100 88" class="w-full h-full art-shadow" aria-hidden="true">
+            <ellipse cx="52" cy="76" rx="38" ry="7" fill="#BAE6FD" stroke="#38BDF8" stroke-width="1.6"/>
+            <path d="M16 62 C16 40 31 32 54 32 C76 32 87 40 87 57 C87 69 78 73 53 73 C27 73 16 71 16 62 Z" fill="url(#g-capy)" stroke="#451A03" stroke-width="2.6"/>
+            <ellipse cx="44" cy="31" rx="5.5" ry="6.5" fill="#78350F" stroke="#451A03" stroke-width="2.2"/>
+            <!-- Mandarin orange balanced on head -->
+            <circle cx="57" cy="21" r="9.5" fill="url(#g-tangerine)" stroke="#9A3412" stroke-width="2"/>
+            <path d="M57 12 Q64 7 67 13 Q62 16 57 12 Z" fill="#16A34A"/>
+            <path d="M62 47 H72" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+            <ellipse cx="83" cy="51" rx="3.4" ry="2.5" fill="#451A03"/>
+            <path d="M76 60 Q81 63 85 59" fill="none" stroke="#451A03" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>`
+        },
+        {
+          id: 'red_panda', name: '紅熊貓', unit: '隻',
+          svg: () => `<svg viewBox="0 0 100 88" class="w-full h-full art-shadow" aria-hidden="true">
+            <path d="M70 64 C88 66 96 49 88 38 C81 34 73 46 67 55" stroke="#C2410C" stroke-width="12" stroke-linecap="round"/>
+            <path d="M78 50 L85 54 M83 41 L89 45" stroke="#FED7AA" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M24 18 L22 38 L39 31 Z" fill="#FFFFFF" stroke="#9A3412" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M76 18 L78 38 L61 31 Z" fill="#FFFFFF" stroke="#9A3412" stroke-width="2.4" stroke-linejoin="round"/>
+            <ellipse cx="50" cy="49" rx="27" ry="23" fill="url(#g-panda)" stroke="#7C2D12" stroke-width="2.6"/>
+            <ellipse cx="36" cy="52" rx="9" ry="6.5" fill="#FFFFFF"/><ellipse cx="64" cy="52" rx="9" ry="6.5" fill="#FFFFFF"/>
+            <ellipse cx="40" cy="37" rx="4.5" ry="2.5" fill="#FFFFFF"/><ellipse cx="60" cy="37" rx="4.5" ry="2.5" fill="#FFFFFF"/>
+            <circle cx="39" cy="45" r="3.2" fill="#0F172A"/><circle cx="38" cy="44" r="1.1" fill="#FFF"/>
+            <circle cx="61" cy="45" r="3.2" fill="#0F172A"/><circle cx="60" cy="44" r="1.1" fill="#FFF"/>
+            <ellipse cx="50" cy="54" rx="4.2" ry="3" fill="#0F172A"/>
+            <path d="M45 60 Q50 64 55 60" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>`
+        },
+        {
+          id: 'balloon', name: '氣球', unit: '顆',
+          svg: () => `<svg viewBox="0 0 100 88" class="w-full h-full art-shadow" aria-hidden="true">
+            <path d="M50 66 Q55 75 46 84" fill="none" stroke="#64748B" stroke-width="2.6" stroke-linecap="round"/>
+            <ellipse cx="50" cy="37" rx="25" ry="28" fill="url(#g-sky)" stroke="#0369A1" stroke-width="2.8"/>
+            <polygon points="50,64 44,70 56,70" fill="#0284C7" stroke="#0369A1" stroke-width="1.6"/>
+            <ellipse cx="37" cy="26" rx="5.5" ry="10" transform="rotate(-24 37 26)" fill="#E0F2FE" opacity="0.78"/>
+            <circle cx="42" cy="39" r="3" fill="#0C4A6E"/><circle cx="58" cy="39" r="3" fill="#0C4A6E"/>
+            <path d="M45 46 Q50 51 55 46" fill="none" stroke="#0C4A6E" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>`
+        },
+        {
+          id: 'butterfly', name: '彩蝶', unit: '隻',
+          svg: () => `<svg viewBox="0 0 100 88" class="w-full h-full art-shadow" aria-hidden="true">
+            <ellipse cx="29" cy="34" rx="21" ry="17" transform="rotate(-20 29 34)" fill="url(#g-violet)" stroke="#581C87" stroke-width="2.6"/>
+            <ellipse cx="71" cy="34" rx="21" ry="17" transform="rotate(20 71 34)" fill="url(#g-violet)" stroke="#581C87" stroke-width="2.6"/>
+            <circle cx="24" cy="32" r="5" fill="#FEF08A" opacity="0.85"/><circle cx="76" cy="32" r="5" fill="#FEF08A" opacity="0.85"/>
+            <ellipse cx="33" cy="58" rx="15" ry="12" transform="rotate(22 33 58)" fill="url(#g-pink-frost)" stroke="#9D174D" stroke-width="2.6"/>
+            <ellipse cx="67" cy="58" rx="15" ry="12" transform="rotate(-22 67 58)" fill="url(#g-pink-frost)" stroke="#9D174D" stroke-width="2.6"/>
+            <rect x="45" y="23" width="10" height="46" rx="5" fill="#3B0764"/>
+            <path d="M47 23 Q38 11 33 13 M53 23 Q62 11 67 13" fill="none" stroke="#3B0764" stroke-width="2.6" stroke-linecap="round"/>
+            <circle cx="33" cy="13" r="2.6" fill="#FACC15"/><circle cx="67" cy="13" r="2.6" fill="#FACC15"/>
+          </svg>`
+        },
+        {
+          id: 'star', name: '閃亮星', unit: '顆',
+          svg: () => `<svg viewBox="0 0 100 88" class="w-full h-full art-shadow" aria-hidden="true">
+            <polygon points="50,7 62,31 89,34 69,53 74,80 50,67 26,80 31,53 11,34 38,31" fill="url(#g-gold)" stroke="#B45309" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M50 14 L56 29 L41 31 Z" fill="#FEF9C3" opacity="0.72"/>
+            <circle cx="41" cy="46" r="3.4" fill="#78350F"/><circle cx="40" cy="45" r="1.2" fill="#FFF"/>
+            <circle cx="59" cy="46" r="3.4" fill="#78350F"/><circle cx="58" cy="45" r="1.2" fill="#FFF"/>
+            <ellipse cx="34" cy="52" rx="4.2" ry="2.4" fill="#FB7185" opacity="0.65"/>
+            <ellipse cx="66" cy="52" rx="4.2" ry="2.4" fill="#FB7185" opacity="0.65"/>
+            <path d="M45 54 Q50 59 55 54" fill="none" stroke="#78350F" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>`
+        }
+      ];
+
+      /* --- 6 Expressive Storybook Shapes --- */
+      const SHAPES = [
+        {
+          id: 'circle', name: '圓形', clue: '圓滾滾的，沒有尖尖的角，像太陽和車輪一樣！',
+          svg: () => `<svg viewBox="0 0 90 90" class="w-full h-full art-shadow" aria-hidden="true">
+            <circle cx="45" cy="45" r="35" fill="url(#g-berry)" stroke="#881337" stroke-width="3.2"/>
+            <ellipse cx="31" cy="29" rx="7" ry="11" transform="rotate(-30 31 29)" fill="#FECDD3" opacity="0.5"/>
+            <circle cx="34" cy="43" r="3.8" fill="#4C0519"/><circle cx="33" cy="41.5" r="1.4" fill="#FFF"/>
+            <circle cx="56" cy="43" r="3.8" fill="#4C0519"/><circle cx="55" cy="41.5" r="1.4" fill="#FFF"/>
+            <ellipse cx="27" cy="51" rx="4.5" ry="2.6" fill="#FDA4AF" opacity="0.8"/>
+            <ellipse cx="63" cy="51" rx="4.5" ry="2.6" fill="#FDA4AF" opacity="0.8"/>
+            <path d="M38 54 Q45 61 52 54" fill="none" stroke="#4C0519" stroke-width="3" stroke-linecap="round"/>
+          </svg>`
+        },
+        {
+          id: 'triangle', name: '三角形', clue: '有 3 條邊和 3 個尖尖的角，像飯糰和屋頂一樣！',
+          svg: () => `<svg viewBox="0 0 90 90" class="w-full h-full art-shadow" aria-hidden="true">
+            <polygon points="45,10 81,76 9,76" fill="url(#g-gold)" stroke="#92400E" stroke-width="3.2" stroke-linejoin="round"/>
+            <path d="M45 19 L55 39 L37 39 Z" fill="#FEF9C3" opacity="0.5"/>
+            <circle cx="37" cy="52" r="3.6" fill="#451A03"/><circle cx="36" cy="50.8" r="1.3" fill="#FFF"/>
+            <circle cx="53" cy="52" r="3.6" fill="#451A03"/><circle cx="52" cy="50.8" r="1.3" fill="#FFF"/>
+            <ellipse cx="29" cy="60" rx="4" ry="2.4" fill="#FB7185" opacity="0.65"/>
+            <ellipse cx="61" cy="60" rx="4" ry="2.4" fill="#FB7185" opacity="0.65"/>
+            <path d="M39 62 Q45 68 51 62" fill="none" stroke="#451A03" stroke-width="2.8" stroke-linecap="round"/>
+          </svg>`
+        },
+        {
+          id: 'square', name: '正方形', clue: '有 4 條一樣長的邊和 4 個方方的角，像積木一樣！',
+          svg: () => `<svg viewBox="0 0 90 90" class="w-full h-full art-shadow" aria-hidden="true">
+            <rect x="13" y="13" width="64" height="64" rx="10" fill="url(#g-sky)" stroke="#0C4A6E" stroke-width="3.2"/>
+            <rect x="20" y="20" width="20" height="8" rx="4" fill="#E0F2FE" opacity="0.6"/>
+            <circle cx="34" cy="44" r="3.8" fill="#0C4A6E"/><circle cx="33" cy="42.5" r="1.4" fill="#FFF"/>
+            <circle cx="56" cy="44" r="3.8" fill="#0C4A6E"/><circle cx="55" cy="42.5" r="1.4" fill="#FFF"/>
+            <ellipse cx="27" cy="52" rx="4.5" ry="2.6" fill="#FDA4AF" opacity="0.7"/>
+            <ellipse cx="63" cy="52" rx="4.5" ry="2.6" fill="#FDA4AF" opacity="0.7"/>
+            <path d="M38 55 Q45 62 52 55" fill="none" stroke="#0C4A6E" stroke-width="3" stroke-linecap="round"/>
+          </svg>`
+        },
+        {
+          id: 'rectangle', name: '長方形', clue: '長長的、有 4 個方方的角，像一本故事繪本！',
+          svg: () => `<svg viewBox="0 0 90 90" class="w-full h-full art-shadow" aria-hidden="true">
+            <rect x="6" y="23" width="78" height="44" rx="9" fill="url(#g-apple-green)" stroke="#14532D" stroke-width="3.2"/>
+            <rect x="14" y="29" width="26" height="6" rx="3" fill="#DCFCE7" opacity="0.65"/>
+            <circle cx="34" cy="44" r="3.6" fill="#14532D"/><circle cx="33" cy="42.8" r="1.3" fill="#FFF"/>
+            <circle cx="56" cy="44" r="3.6" fill="#14532D"/><circle cx="55" cy="42.8" r="1.3" fill="#FFF"/>
+            <path d="M39 53 Q45 59 51 53" fill="none" stroke="#14532D" stroke-width="2.8" stroke-linecap="round"/>
+          </svg>`
+        },
+        {
+          id: 'star', name: '星星形', clue: '有 5 個尖尖的角，在夜空中亮晶晶！',
+          svg: () => `<svg viewBox="0 0 90 90" class="w-full h-full art-shadow" aria-hidden="true">
+            <polygon points="45,8 56,31 82,34 62,52 67,78 45,65 23,78 28,52 8,34 34,31" fill="url(#g-tangerine)" stroke="#9A3412" stroke-width="3.2" stroke-linejoin="round"/>
+            <circle cx="37" cy="46" r="3.5" fill="#431407"/><circle cx="36" cy="44.8" r="1.2" fill="#FFF"/>
+            <circle cx="53" cy="46" r="3.5" fill="#431407"/><circle cx="52" cy="44.8" r="1.2" fill="#FFF"/>
+            <path d="M39 55 Q45 61 51 55" fill="none" stroke="#431407" stroke-width="2.8" stroke-linecap="round"/>
+          </svg>`
+        },
+        {
+          id: 'heart', name: '愛心形', clue: '像一顆暖暖的心，代表喜歡和開心！',
+          svg: () => `<svg viewBox="0 0 90 90" class="w-full h-full art-shadow" aria-hidden="true">
+            <path d="M45 78 C45 78 10 56 10 32 C10 19 20 11 32 13 C38 14 42 19 45 24 C48 19 52 14 58 13 C70 11 80 19 80 32 C80 56 45 78 45 78 Z" fill="url(#g-violet)" stroke="#581C87" stroke-width="3.2" stroke-linejoin="round"/>
+            <ellipse cx="27" cy="27" rx="5" ry="9" transform="rotate(-25 27 27)" fill="#F3E8FF" opacity="0.6"/>
+            <circle cx="35" cy="41" r="3.6" fill="#3B0764"/><circle cx="34" cy="39.8" r="1.3" fill="#FFF"/>
+            <circle cx="55" cy="41" r="3.6" fill="#3B0764"/><circle cx="54" cy="39.8" r="1.3" fill="#FFF"/>
+            <path d="M39 51 Q45 57 51 51" fill="none" stroke="#3B0764" stroke-width="2.8" stroke-linecap="round"/>
+          </svg>`
+        }
+      ];
+
+      /* --- Illustrated Steam Locomotive for Pattern Train --- */
+      function locomotiveSVG() {
+        return `<svg viewBox="0 0 116 94" class="w-24 h-20 sm:w-28 sm:h-24 shrink-0 art-shadow" aria-hidden="true">
+          <!-- Steam puffs -->
+          <circle cx="24" cy="14" r="7" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.8"/>
+          <circle cx="36" cy="10" r="9.5" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.8"/>
+          <circle cx="49" cy="13" r="6" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.8"/>
+          <!-- Smokestack & Brass Bell -->
+          <rect x="20" y="25" width="12" height="19" rx="2.5" fill="#334155" stroke="#0F172A" stroke-width="2.2"/>
+          <rect x="16" y="22" width="20" height="6" rx="2.5" fill="url(#g-apple-red)" stroke="#881337" stroke-width="2"/>
+          <circle cx="44" cy="36" r="5" fill="url(#g-gold)" stroke="#92400E" stroke-width="2"/>
+          <!-- Boiler -->
+          <rect x="16" y="40" width="46" height="30" rx="7" fill="url(#g-sky)" stroke="#0C4A6E" stroke-width="2.6"/>
+          <rect x="18" y="49" width="42" height="5" fill="#FACC15"/>
+          <!-- Cab -->
+          <rect x="54" y="23" width="38" height="47" rx="6" fill="url(#g-apple-red)" stroke="#881337" stroke-width="2.6"/>
+          <path d="M48 23 H98 L93 16 H53 Z" fill="url(#g-gold)" stroke="#92400E" stroke-width="2.2" stroke-linejoin="round"/>
+          <rect x="61" y="30" width="24" height="18" rx="4" fill="#FEF9C3" stroke="#881337" stroke-width="2.2"/>
+          <!-- Smiling driver bunny silhouette in cab -->
+          <circle cx="73" cy="43" r="5.5" fill="#FFF7ED" stroke="#78350F" stroke-width="1.4"/>
+          <circle cx="71.5" cy="42" r="1.1" fill="#1E293B"/><circle cx="74.5" cy="42" r="1.1" fill="#1E293B"/>
+          <!-- Cowcatcher & Headlight -->
+          <polygon points="16,56 4,73 16,73" fill="url(#g-gold)" stroke="#92400E" stroke-width="2.2" stroke-linejoin="round"/>
+          <circle cx="15" cy="46" r="4" fill="#FEF08A" stroke="#B45309" stroke-width="1.8"/>
+          <!-- Spoked Wheels -->
+          <circle cx="30" cy="74" r="11" fill="#1E293B" stroke="#0F172A" stroke-width="2.2"/>
+          <circle cx="30" cy="74" r="5" fill="#FACC15" stroke="#92400E" stroke-width="1.6"/>
+          <circle cx="56" cy="74" r="11" fill="#1E293B" stroke="#0F172A" stroke-width="2.2"/>
+          <circle cx="56" cy="74" r="5" fill="#FACC15" stroke="#92400E" stroke-width="1.6"/>
+          <circle cx="81" cy="73" r="12.5" fill="#1E293B" stroke="#0F172A" stroke-width="2.2"/>
+          <circle cx="81" cy="73" r="5.5" fill="#FACC15" stroke="#92400E" stroke-width="1.6"/>
+          <!-- Coupling bar -->
+          <rect x="92" y="61" width="16" height="6" rx="3" fill="#475569"/>
+        </svg>`;
+      }
+
+      /* --- Gator Comparison Symbol Icons --- */
+      function gatorSymbolSVG(sym) {
+        if (sym === '=') {
+          return `<svg viewBox="0 0 64 46" class="w-14 h-10" aria-hidden="true">
+            <rect x="10" y="10" width="44" height="10" rx="5" fill="url(#g-sky)" stroke="#0C4A6E" stroke-width="2.4"/>
+            <rect x="10" y="26" width="44" height="10" rx="5" fill="url(#g-sky)" stroke="#0C4A6E" stroke-width="2.4"/>
+          </svg>`;
+        }
+        const flip = sym === '<' ? 'transform="scale(-1,1) translate(-64,0)"' : '';
+        return `<svg viewBox="0 0 64 46" class="w-14 h-10" aria-hidden="true">
+          <g ${flip}>
+            <!-- Hungry cute alligator forming > (mouth opens left to eat bigger left number!) -->
+            <path d="M12 7 L52 23 L12 39 L17 30 L35 23 L17 16 Z" fill="url(#g-dino-green)" stroke="#14532D" stroke-width="2.4" stroke-linejoin="round"/>
+            <!-- Little white teeth inside jaws -->
+            <polygon points="20,14 25,17 22,19" fill="#FFFFFF"/>
+            <polygon points="27,17 32,20 29,22" fill="#FFFFFF"/>
+            <polygon points="20,32 25,29 22,27" fill="#FFFFFF"/>
+            <polygon points="27,29 32,26 29,24" fill="#FFFFFF"/>
+            <!-- Cute eye bump -->
+            <circle cx="38" cy="14" r="5" fill="#FFFFFF" stroke="#14532D" stroke-width="1.8"/>
+            <circle cx="37" cy="14" r="2.2" fill="#0F172A"/>
+          </g>
+        </svg>`;
+      }
+
+      /* --- 18 Collectible Die-Cut Storybook Stickers --- */
+      const STICKERS = [
+        { id: 'sun', name: '微笑金太陽', bg: '#FEF3C7', border: '#F59E0B', svg: () => `<svg viewBox="0 0 100 88" class="w-full h-full"><g stroke="#F59E0B" stroke-width="5.5" stroke-linecap="round"><line x1="50" y1="6" x2="50" y2="16"/><line x1="50" y1="72" x2="50" y2="82"/><line x1="12" y1="44" x2="22" y2="44"/><line x1="78" y1="44" x2="88" y2="44"/><line x1="22" y1="17" x2="29" y2="24"/><line x1="71" y1="64" x2="78" y2="71"/><line x1="78" y1="17" x2="71" y2="24"/><line x1="29" y1="64" x2="22" y2="71"/></g><circle cx="50" cy="44" r="23" fill="url(#g-gold)" stroke="#B45309" stroke-width="2.8"/><ellipse cx="40" cy="34" rx="5" ry="8" transform="rotate(-25 40 34)" fill="#FEF9C3" opacity="0.65"/><circle cx="42" cy="42" r="3.2" fill="#78350F"/><circle cx="58" cy="42" r="3.2" fill="#78350F"/><ellipse cx="35" cy="48" rx="4" ry="2.4" fill="#FB7185" opacity="0.7"/><ellipse cx="65" cy="48" rx="4" ry="2.4" fill="#FB7185" opacity="0.7"/><path d="M43 51 Q50 58 57 51" fill="none" stroke="#78350F" stroke-width="2.8" stroke-linecap="round"/></svg>` },
+        { id: 'rocket', name: '太空火箭號', bg: '#E0F2FE', border: '#0284C7', svg: ITEM_THEMES.find(t => t.id === 'rocket').svg },
+        { id: 'triceratops', name: '綠寶三角龍', bg: '#DCFCE7', border: '#16A34A', svg: ITEM_THEMES.find(t => t.id === 'triceratops').svg },
+        { id: 'stegosaurus', name: '威風劍龍', bg: '#CCFBF1', border: '#0F766E', svg: ITEM_THEMES.find(t => t.id === 'stegosaurus').svg },
+        { id: 'excavator', name: '金牌挖土機', bg: '#FEF3C7', border: '#D97706', svg: ITEM_THEMES.find(t => t.id === 'excavator').svg },
+        { id: 'firetruck', name: '英雄消防車', bg: '#FFE4E6', border: '#DC2626', svg: ITEM_THEMES.find(t => t.id === 'fire_truck').svg },
+        { id: 'capybara', name: '橘子水豚君', bg: '#FFEDD5', border: '#EA580C', svg: ITEM_THEMES.find(t => t.id === 'capybara').svg },
+        { id: 'redpanda', name: '絨毛紅熊貓', bg: '#FFEDD5', border: '#C2410C', svg: ITEM_THEMES.find(t => t.id === 'red_panda').svg },
+        { id: 'clownfish', name: '珊瑚小丑魚', bg: '#E0F2FE', border: '#0284C7', svg: ITEM_THEMES.find(t => t.id === 'clownfish').svg },
+        { id: 'whale', name: '噴水小鯨魚', bg: '#E0F2FE', border: '#0369A1', svg: ITEM_THEMES.find(t => t.id === 'whale').svg },
+        { id: 'cupcake', name: '草莓紙杯蛋糕', bg: '#FCE7F3', border: '#DB2777', svg: ITEM_THEMES.find(t => t.id === 'cupcake').svg },
+        { id: 'donut', name: '夢幻甜甜圈', bg: '#FFE4E6', border: '#E11D48', svg: ITEM_THEMES.find(t => t.id === 'donut').svg },
+        { id: 'butterfly', name: '紫翼彩蝴蝶', bg: '#F3E8FF', border: '#9333EA', svg: ITEM_THEMES.find(t => t.id === 'butterfly').svg },
+        { id: 'rainbow', name: '彩虹軟雲朵', bg: '#F3E8FF', border: '#7C3AED', svg: () => `<svg viewBox="0 0 100 88" class="w-full h-full"><path d="M14 58 A36 36 0 0 1 86 58" fill="none" stroke="#EF4444" stroke-width="7.5" stroke-linecap="round"/><path d="M21 58 A29 29 0 0 1 79 58" fill="none" stroke="#FACC15" stroke-width="7.5" stroke-linecap="round"/><path d="M28 58 A22 22 0 0 1 72 58" fill="none" stroke="#38BDF8" stroke-width="7.5" stroke-linecap="round"/><circle cx="24" cy="63" r="12" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2"/><circle cx="76" cy="63" r="12" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2"/><circle cx="38" cy="66" r="10" fill="#FFFFFF"/><circle cx="62" cy="66" r="10" fill="#FFFFFF"/></svg>` },
+        { id: 'owl', name: '數學博士貓頭鷹', bg: '#FEF3C7', border: '#B45309', svg: () => `<svg viewBox="0 0 100 88" class="w-full h-full"><ellipse cx="50" cy="52" rx="28" ry="28" fill="url(#g-capy)" stroke="#451A03" stroke-width="2.8"/><ellipse cx="50" cy="61" rx="16" ry="17" fill="#FEF3C7"/><circle cx="38" cy="42" r="11" fill="#FFFFFF" stroke="#451A03" stroke-width="2.5"/><circle cx="62" cy="42" r="11" fill="#FFFFFF" stroke="#451A03" stroke-width="2.5"/><circle cx="38" cy="42" r="4.5" fill="#1E293B"/><circle cx="36.5" cy="40.5" r="1.4" fill="#FFF"/><circle cx="62" cy="42" r="4.5" fill="#1E293B"/><circle cx="60.5" cy="40.5" r="1.4" fill="#FFF"/><polygon points="50,47 44,54 56,54" fill="#F59E0B" stroke="#92400E" stroke-width="1.6" stroke-linejoin="round"/><polygon points="24,24 50,11 76,24 50,33" fill="#1E293B"/><path d="M72 25 V37" stroke="#FACC15" stroke-width="2.6" stroke-linecap="round"/></svg>` },
+        { id: 'balloon_air', name: '彩虹熱氣球', bg: '#FFEDD5', border: '#EA580C', svg: () => `<svg viewBox="0 0 100 88" class="w-full h-full"><path d="M50 8 C28 8 18 24 23 44 C26 55 38 61 42 63 H58 C62 61 74 55 77 44 C82 24 72 8 50 8 Z" fill="url(#g-berry)" stroke="#881337" stroke-width="2.4"/><path d="M50 8 C38 11 34 31 42 63 H58 C66 31 62 11 50 8 Z" fill="url(#g-gold)" stroke="#92400E" stroke-width="2"/><path d="M50 8 V63" stroke="#0284C7" stroke-width="4.5"/><line x1="43" y1="63" x2="45" y2="72" stroke="#78350F" stroke-width="2"/><line x1="57" y1="63" x2="55" y2="72" stroke="#78350F" stroke-width="2"/><rect x="41" y="71" width="18" height="11" rx="3" fill="url(#g-wood)" stroke="#451A03" stroke-width="2"/></svg>` },
+        { id: 'robot', name: '算數機器人', bg: '#DCFCE7', border: '#0F766E', svg: () => `<svg viewBox="0 0 100 88" class="w-full h-full"><line x1="50" y1="10" x2="50" y2="22" stroke="#0F766E" stroke-width="4"/><circle cx="50" cy="10" r="5" fill="url(#g-gold)" stroke="#92400E" stroke-width="1.8"/><rect x="24" y="22" width="52" height="38" rx="12" fill="url(#g-dino-teal)" stroke="#115E59" stroke-width="2.8"/><circle cx="39" cy="39" r="6" fill="#FFFFFF" stroke="#115E59" stroke-width="2.2"/><circle cx="61" cy="39" r="6" fill="#FFFFFF" stroke="#115E59" stroke-width="2.2"/><circle cx="39" cy="39" r="2.6" fill="#0F172A"/><circle cx="61" cy="39" r="2.6" fill="#0F172A"/><rect x="37" y="50" width="26" height="4.5" rx="2.2" fill="#115E59"/><rect x="33" y="63" width="34" height="18" rx="6" fill="#14B8A6" stroke="#115E59" stroke-width="2.6"/><text x="50" y="76" text-anchor="middle" font-size="11" font-weight="900" fill="#FFFFFF">1+2</text></svg>` },
+        { id: 'mimi', name: '米米兔榮譽章', bg: '#FEF3C7', border: '#C2410C', svg: () => bunnySVG('cheer') }
+      ];
+
+      /* =========================================================
+       * 4. GAME CATALOG
+       * ========================================================= */
+      const GAMES = [
+        {
+          id: 'count', title: '點一點數一數', theme: 'theme-amber',
+          descByAge: {
+            '3-4': '點可愛水果、恐龍與小動物數 1 到 6',
+            '5': '用木質十格陣數一數 4 到 10',
+            '6-7': '雙十格陣認識 11 到 20 進位概念'
+          }
+        },
+        {
+          id: 'compare', title: '天平比大小', theme: 'theme-sky',
+          descByAge: {
+            '3-4': '看天平籃子比一比哪邊比較多',
+            '5': '用貪吃鱷魚嘴巴認識 >、=、<',
+            '6-7': '20 以內數字與算式天平比大小'
+          }
+        },
+        {
+          id: 'add', title: '魔法加一加', theme: 'theme-mint',
+          descByAge: {
+            '3-4': '5 以內兩種好朋友合起來有幾個',
+            '5': '10 以內看圖合起來放進十格陣',
+            '6-7': '20 以內湊十加法與找問號挑戰'
+          }
+        },
+        {
+          id: 'sub', title: '飛走減一減', theme: 'theme-rose',
+          descByAge: {
+            '3-4': '點氣球與彩蝶飛走，數看看剩幾個',
+            '5': '10 以內減法，動手點走再數剩餘',
+            '6-7': '20 以內減法大冒險'
+          }
+        },
+        {
+          id: 'pattern', title: '形狀與規律火車', theme: 'theme-violet',
+          descByAge: {
+            '3-4': '認識微笑幾何形狀與 AB 火車',
+            '5': '形狀特徵小偵探與 ABC 規律火車',
+            '6-7': '進階圖形與數字跳數蒸汽火車'
+          }
+        },
+        {
+          id: 'clock', title: '小小報時員', theme: 'theme-peach',
+          descByAge: {
+            '3-4': '認識繪本大時鐘的整點時間',
+            '5': '看整點＋動手撥時針挑戰',
+            '6-7': '挑戰整點與半點報時任務'
+          }
+        }
+      ];
+
+      /* =========================================================
+       * 5. QUESTION GENERATORS
+       * ========================================================= */
+      function randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+      function pickRandom(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+      function makeNumericChoices(correct, min, max, count) {
+        const set = new Set([correct]);
+        let guard = 0;
+        while (set.size < count && guard < 80) {
+          guard++;
+          const delta = randInt(-3, 3);
+          const candidate = correct + delta;
+          if (candidate >= min && candidate <= max) set.add(candidate);
+          else set.add(randInt(min, max));
+        }
+        return shuffle(Array.from(set));
+      }
+
+      function generateQuestion(gameId, age) {
+        for (let attempt = 0; attempt < 25; attempt++) {
+          let q = null;
+          if (gameId === 'count') q = genCount(age);
+          else if (gameId === 'compare') q = genCompare(age);
+          else if (gameId === 'add') q = genAdd(age);
+          else if (gameId === 'sub') q = genSub(age);
+          else if (gameId === 'pattern') q = genPattern(age);
+          else if (gameId === 'clock') q = genClock(age);
+          if (!session.usedKeys.has(q.key) || attempt === 24) {
+            session.usedKeys.add(q.key);
+            return q;
+          }
+        }
+      }
+
+      function genCount(age) {
+        const item = pickRandom(ITEM_THEMES);
+        let total, min, max, choiceCount, mode;
+        if (age === '3-4') {
+          total = randInt(1, 6); min = 1; max = 6; choiceCount = 3; mode = 'meadow';
+        } else if (age === '5') {
+          total = randInt(4, 10); min = 2; max = 10; choiceCount = 4; mode = 'tenframe';
+        } else {
+          total = randInt(11, 20); min = 10; max = 20; choiceCount = 4; mode = 'dualten';
+        }
+        return {
+          type: 'count', key: `count-${total}-${item.id}`, item, total, mode,
+          answer: total, choices: makeNumericChoices(total, min, max, choiceCount),
+          prompt: `數數看，這裡一共有幾${item.unit}${item.name}？`,
+          speech: `數數看，這裡一共有幾${item.unit}${item.name}？可以點點看圖案一起數喔！`
+        };
+      }
+
+      function genCompare(age) {
+        const item = pickRandom(ITEM_THEMES);
+        let left, right, leftLabel, rightLabel, showSymbols;
+        if (age === '3-4') {
+          left = randInt(1, 6);
+          right = Math.random() < 0.2 ? left : randInt(1, 6);
+          leftLabel = String(left); rightLabel = String(right); showSymbols = false;
+        } else if (age === '5') {
+          left = randInt(1, 10);
+          right = Math.random() < 0.2 ? left : randInt(1, 10);
+          leftLabel = String(left); rightLabel = String(right); showSymbols = true;
+        } else {
+          const useExpr = Math.random() < 0.35;
+          if (useExpr) {
+            const a = randInt(3, 9), b = randInt(2, 8);
+            left = a + b; leftLabel = `${a} + ${b}`;
+            right = Math.random() < 0.25 ? left : Math.max(2, left + randInt(-4, 4));
+            rightLabel = String(right);
+          } else {
+            left = randInt(6, 20);
+            right = Math.random() < 0.2 ? left : randInt(6, 20);
+            leftLabel = String(left); rightLabel = String(right);
+          }
+          showSymbols = true;
+        }
+        const answer = left > right ? '>' : left < right ? '<' : '=';
+        const prompt = showSymbols
+          ? `比一比！${leftLabel} 和 ${rightLabel}，中間要放哪一個鱷魚符號？`
+          : `比一比！天平上哪一邊的${item.name}比較多，還是一樣多？`;
+        const speech = showSymbols
+          ? `比一比，左邊是${leftLabel.replace('+', '加')}，右邊是${rightLabel}，中間要放哪一個符號呢？記住喔，鱷魚大嘴巴會吃比較大的數字！`
+          : `比一比，哪一邊的${item.name}比較多，還是一樣多呢？`;
+        return {
+          type: 'compare', key: `cmp-${leftLabel}-${rightLabel}`, item,
+          left, right, leftLabel, rightLabel, showSymbols, answer, prompt, speech
+        };
+      }
+
+      function genAdd(age) {
+        const byId = (id) => ITEM_THEMES.find(t => t.id === id);
+        const pairPool = [
+          [byId('apple'), byId('green_apple')],
+          [byId('triceratops'), byId('stegosaurus')],
+          [byId('excavator'), byId('fire_truck')],
+          [byId('clownfish'), byId('whale')],
+          [byId('cupcake'), byId('donut')],
+          [byId('capybara'), byId('red_panda')],
+          [byId('strawberry'), byId('tangerine')]
+        ];
+        const [tA, tB] = pickRandom(pairPool);
+        let a, b, missingMode = false;
+        if (age === '3-4') {
+          a = randInt(1, 3); b = randInt(1, 5 - a);
+        } else if (age === '5') {
+          a = randInt(2, 6); b = randInt(1, 10 - a);
+        } else {
+          missingMode = Math.random() < 0.35;
+          if (missingMode) {
+            const total = randInt(8, 15);
+            a = randInt(3, total - 2); b = total - a;
+          } else {
+            a = randInt(4, 10); b = randInt(3, Math.min(9, 19 - a));
+          }
+        }
+        const total = a + b;
+        const answer = missingMode ? b : total;
+        const minC = Math.max(1, answer - 3);
+        const maxC = age === '3-4' ? 6 : age === '5' ? 10 : 20;
+        const choices = makeNumericChoices(answer, minC, maxC, age === '3-4' ? 3 : 4);
+        const prompt = missingMode
+          ? `動動腦：${a} 加多少會等於 ${total} 呢？`
+          : `${a} 加 ${b} 等於多少？合起來一共有幾個？`;
+        const speech = missingMode
+          ? `動動腦，${a} 加多少會等於 ${total} 呢？`
+          : `${a} 加 ${b} 等於多少？可以點點看圖案，或按合起來放進十格陣喔！`;
+        return {
+          type: 'add', key: `add-${a}-${b}-${missingMode}`, tA, tB, a, b, total,
+          missingMode, answer, choices, prompt, speech
+        };
+      }
+
+      function genSub(age) {
+        const subIds = ['balloon', 'butterfly', 'rocket', 'cupcake', 'donut', 'strawberry', 'clownfish', 'star'];
+        const chosenId = pickRandom(subIds);
+        const item = ITEM_THEMES.find(t => t.id === chosenId) || ITEM_THEMES[0];
+        let total, take;
+        if (age === '3-4') {
+          total = randInt(2, 5); take = randInt(1, total - 1);
+        } else if (age === '5') {
+          total = randInt(4, 10); take = randInt(1, total - 1);
+        } else {
+          total = randInt(10, 18); take = randInt(2, Math.min(9, total - 2));
+        }
+        const answer = total - take;
+        const maxC = age === '3-4' ? 5 : age === '5' ? 10 : 18;
+        const choices = makeNumericChoices(answer, 1, maxC, age === '3-4' ? 3 : 4);
+        const prompt = `原本有 ${total} ${item.unit}${item.name}，飛走了 ${take} ${item.unit}，還剩下幾${item.unit}？`;
+        const speech = `原本有 ${total} ${item.unit}${item.name}，減掉 ${take} ${item.unit}，還剩下幾${item.unit}呢？點點看讓它們飛走吧！`;
+        return {
+          type: 'sub', key: `sub-${total}-${take}-${item.id}`, item, total, take,
+          answer, choices, prompt, speech
+        };
+      }
+
+      function genPattern(age) {
+        const roll = Math.random();
+        if (age === '3-4' && roll < 0.5) {
+          const pool = SHAPES.slice(0, 5);
+          const target = pickRandom(pool);
+          const options = shuffle([target, ...shuffle(pool.filter(s => s.id !== target.id)).slice(0, 2)]);
+          return {
+            type: 'shape_find', key: `shape-${target.id}`, target, options, answer: target.id,
+            prompt: `找找看，哪一個微笑圖形是「${target.name}」？`,
+            speech: `找找看，哪一個是${target.name}？`
+          };
+        }
+        if (age === '5' && roll < 0.42) {
+          const target = pickRandom(SHAPES);
+          const options = shuffle([target, ...shuffle(SHAPES.filter(s => s.id !== target.id)).slice(0, 3)]);
+          return {
+            type: 'shape_find', key: `shape-clue-${target.id}`, target, options, answer: target.id,
+            prompt: `形狀小偵探：${target.clue}`,
+            speech: `猜猜我是誰？${target.clue}我是哪一個形狀呢？`
+          };
+        }
+        if (age === '6-7' && roll < 0.55) {
+          const step = pickRandom([1, 2, 5, -1, -2]);
+          const start = step > 0 ? randInt(1, step === 5 ? 5 : 10) : randInt(10, 18);
+          const seq = [start, start + step, start + step * 2, start + step * 3];
+          const answer = start + step * 4;
+          const choices = makeNumericChoices(answer, Math.max(0, answer - 4), answer + 6, 4);
+          return {
+            type: 'num_train', key: `ntrain-${start}-${step}`, seq, step, answer, choices,
+            prompt: `數字規律火車！最後一節車廂應該填哪個數字？`,
+            speech: `數字規律火車開動囉！${seq.join('、')}，下一個數字是什麼呢？`
+          };
+        }
+
+        const [A, B, C] = shuffle(ITEM_THEMES).slice(0, 3);
+        let seq, answer;
+        if (age === '3-4') {
+          seq = [A, B, A, B]; answer = A;
+        } else if (age === '5') {
+          if (Math.random() < 0.5) { seq = [A, A, B, A, A]; answer = B; }
+          else { seq = [A, B, C, A, B]; answer = C; }
+        } else {
+          if (Math.random() < 0.5) { seq = [A, A, B, B, A]; answer = A; }
+          else { seq = [A, B, C, A, B]; answer = C; }
+        }
+        return {
+          type: 'item_train', key: `itrain-${seq.map(x => x.id).join('-')}`,
+          seq, answer: answer.id, answerItem: answer, options: shuffle([A, B, C]),
+          prompt: `規律蒸汽火車！按照順序，最後一節車廂要載誰呢？`,
+          speech: `看看火車車廂的規律，最後一節車廂應該放哪一個圖案呢？`
+        };
+      }
+
+      function formatTimeLabel(h, m) { return m === 30 ? `${h} 點半` : `${h} 點鐘`; }
+      function formatTimeDigital(h, m) { return `${h}:${m === 30 ? '30' : '00'}`; }
+
+      function genClock(age) {
+        const hour = randInt(1, 12);
+        const minute = age === '6-7' && Math.random() < 0.55 ? 30 : 0;
+        const isInteractiveSet = age !== '3-4' && Math.random() < 0.48;
+        if (isInteractiveSet) {
+          const startH = ((hour + randInt(2, 6) - 1) % 12) + 1;
+          const startM = age === '6-7' ? (minute === 30 ? 0 : 30) : 0;
+          return {
+            type: 'clock_set', key: `cset-${hour}-${minute}`,
+            targetHour: hour, targetMin: minute, startHour: startH, startMin: startM,
+            allowHalf: age === '6-7', answer: `${hour}:${minute}`,
+            prompt: `請動手撥時鐘，把時間調到「${formatTimeLabel(hour, minute)}」(${formatTimeDigital(hour, minute)})！`,
+            speech: `小小報時員出動！請按下面的按鈕，把時鐘撥到${formatTimeLabel(hour, minute)}！`
+          };
+        }
+        const answerStr = `${hour}:${minute}`;
+        const opts = [{ h: hour, m: minute, id: answerStr }];
+        const used = new Set([answerStr]);
+        let guard = 0;
+        const targetCount = age === '3-4' ? 3 : 4;
+        while (opts.length < targetCount && guard < 60) {
+          guard++;
+          const candH = randInt(1, 12);
+          const candM = age === '6-7' ? (Math.random() < 0.5 ? 30 : 0) : 0;
+          const id = `${candH}:${candM}`;
+          if (!used.has(id)) { used.add(id); opts.push({ h: candH, m: candM, id }); }
+        }
+        return {
+          type: 'clock_read', key: `cread-${hour}-${minute}`,
+          hour, minute, answer: answerStr, options: shuffle(opts),
+          prompt: `看一看繪本時鐘，現在是幾點呢？`,
+          speech: `看一看時鐘，短的紅針指著幾，現在是幾點鐘呢？`
+        };
+      }
+
+      /* =========================================================
+       * 6. STORYBOOK ANALOG CLOCK RENDERER (260x260)
+       * ========================================================= */
+      function buildClockSVG(hour, minute) {
+        const minAngle = minute * 6;
+        const hourAngle = ((hour % 12) * 30) + (minute * 0.5);
+        let ticks = '';
+        let nums = '';
+        for (let i = 0; i < 60; i++) {
+          const ang = (i * 6) * Math.PI / 180;
+          const isHour = i % 5 === 0;
+          const r1 = isHour ? 92 : 97;
+          const r2 = 103;
+          const x1 = 130 + r1 * Math.sin(ang);
+          const y1 = 130 - r1 * Math.cos(ang);
+          const x2 = 130 + r2 * Math.sin(ang);
+          const y2 = 130 - r2 * Math.cos(ang);
+          ticks += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${isHour ? '#78350F' : '#CBD5E1'}" stroke-width="${isHour ? 3.4 : 1.6}" stroke-linecap="round"/>`;
+        }
+        for (let n = 1; n <= 12; n++) {
+          const ang = (n * 30) * Math.PI / 180;
+          const x = 130 + 75 * Math.sin(ang);
+          const y = 130 - 75 * Math.cos(ang);
+          const isMain = n % 3 === 0;
+          nums += `
+            <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${isMain ? 14 : 11.5}" fill="${isMain ? '#FEF3C7' : '#F8FAFC'}" stroke="${isMain ? '#F59E0B' : '#E2E8F0'}" stroke-width="1.5"/>
+            <text x="${x.toFixed(1)}" y="${(y + 6.5).toFixed(1)}" text-anchor="middle" font-size="${isMain ? 19 : 16}" font-weight="900" fill="#1E293B">${n}</text>
+          `;
+        }
+        return `<svg viewBox="0 0 260 260" class="w-52 h-52 sm:w-60 sm:h-60 art-shadow" role="img" aria-label="繪本時鐘圖示">
+          <!-- Cute twin alarm bells & feet -->
+          <path d="M52 46 C34 28 54 6 78 24 Z" fill="url(#g-clock-bezel)" stroke="#78350F" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M208 46 C226 28 206 6 182 24 Z" fill="url(#g-clock-bezel)" stroke="#78350F" stroke-width="3" stroke-linejoin="round"/>
+          <line x1="72" y1="216" x2="54" y2="244" stroke="#78350F" stroke-width="10" stroke-linecap="round"/>
+          <line x1="188" y1="216" x2="206" y2="244" stroke="#78350F" stroke-width="10" stroke-linecap="round"/>
+          <!-- Outer brass bezel & cream face -->
+          <circle cx="130" cy="130" r="115" fill="url(#g-clock-bezel)" stroke="#78350F" stroke-width="4.5"/>
+          <circle cx="130" cy="130" r="106" fill="#FFFFFF" stroke="#F59E0B" stroke-width="2"/>
+          <circle cx="130" cy="130" r="56" fill="#FFFBEB" opacity="0.7"/>
+          ${ticks}
+          ${nums}
+          <!-- Minute Hand (Sapphire Blue, Long) -->
+          <g transform="rotate(${minAngle} 130 130)">
+            <line x1="130" y1="138" x2="130" y2="45" stroke="#1D4ED8" stroke-width="7.5" stroke-linecap="round"/>
+            <polygon points="130,33 123,48 137,48" fill="#1D4ED8"/>
+          </g>
+          <!-- Hour Hand (Crimson Red, Short) -->
+          <g transform="rotate(${hourAngle} 130 130)">
+            <line x1="130" y1="138" x2="130" y2="73" stroke="#DC2626" stroke-width="9.5" stroke-linecap="round"/>
+            <polygon points="130,61 122,76 138,76" fill="#DC2626"/>
+          </g>
+          <circle cx="130" cy="130" r="9.5" fill="url(#g-wood)" stroke="#451A03" stroke-width="2.2"/>
+          <circle cx="130" cy="130" r="4" fill="#FEF08A"/>
+        </svg>`;
+      }
+
+      /* =========================================================
+       * 7. VIEW & UI RENDERING
+       * ========================================================= */
+      const els = {
+        viewHome: document.getElementById('view-home'),
+        viewGame: document.getElementById('view-game'),
+        viewCelebrate: document.getElementById('view-celebrate'),
+        headerMascot: document.getElementById('header-mascot-icon'),
+        homeMascot: document.getElementById('home-mascot'),
+        gameMascot: document.getElementById('game-mascot'),
+        celebrateMascot: document.getElementById('celebrate-mascot'),
+        homeStars: document.getElementById('home-stars'),
+        homeRounds: document.getElementById('home-rounds'),
+        stickerPill: document.getElementById('sticker-count-pill'),
+        gameGrid: document.getElementById('game-grid'),
+        gameHeaderIcon: document.getElementById('game-header-icon'),
+        gameTitle: document.getElementById('game-title-heading'),
+        gameAgeSub: document.getElementById('game-age-subtitle'),
+        roundProgText: document.getElementById('round-progress-text'),
+        roundStars: document.getElementById('round-stars'),
+        questionPrompt: document.getElementById('question-prompt'),
+        playStage: document.getElementById('play-stage'),
+        helperBar: document.getElementById('helper-bar'),
+        feedbackBanner: document.getElementById('feedback-banner'),
+        choicesArea: document.getElementById('choices-area'),
+        nextActionBar: document.getElementById('next-action-bar'),
+        nextBtnLabel: document.getElementById('next-btn-label'),
+        dialogStickers: document.getElementById('dialog-stickers'),
+        dialogParent: document.getElementById('dialog-parent')
+      };
+
+      const AGE_LABELS = {
+        '3-4': '3–4 歲 萌芽班',
+        '5': '5 歲 探索班',
+        '6-7': '6–7 歲 冒險班'
+      };
+
+      function clearTimers() {
+        if (session.autoTimer) { clearTimeout(session.autoTimer); session.autoTimer = null; }
+        if (session.countWalkTimer) { clearInterval(session.countWalkTimer); session.countWalkTimer = null; }
+      }
+
+      function applyMotionPreference() {
+        document.body.classList.toggle('reduce-motion', !!appState.reduceMotion);
+      }
+
+      function updateHeaderControls() {
+        const btnV = document.getElementById('btn-toggle-voice');
+        document.getElementById('icon-voice').textContent = appState.voiceOn ? '🔊' : '🔇';
+        document.getElementById('label-voice').textContent = appState.voiceOn ? '語音開' : '語音關';
+        btnV.setAttribute('aria-pressed', String(appState.voiceOn));
+
+        const btnS = document.getElementById('btn-toggle-sfx');
+        document.getElementById('icon-sfx').textContent = appState.sfxOn ? '🎵' : '🔕';
+        document.getElementById('label-sfx').textContent = appState.sfxOn ? '音效開' : '音效關';
+        btnS.setAttribute('aria-pressed', String(appState.sfxOn));
+
+        els.stickerPill.textContent = `${appState.unlockedStickers.length}/${STICKERS.length}`;
+        els.homeStars.textContent = String(appState.stars);
+        els.homeRounds.textContent = String(appState.roundsCompleted);
+      }
+
+      function renderAgeSelector() {
+        document.querySelectorAll('.age-btn').forEach(btn => {
+          const active = btn.dataset.age === appState.age;
+          btn.setAttribute('aria-pressed', String(active));
+          if (active) {
+            btn.style.backgroundColor = '#0F766E';
+            btn.style.color = '#FFFFFF';
+            btn.style.borderColor = '#115E59';
+            btn.style.boxShadow = '0 5px 0 #115E59';
+          } else {
+            btn.style.backgroundColor = 'var(--card, #FFFFFF)';
+            btn.style.color = 'var(--foreground, #2B2118)';
+            btn.style.borderColor = 'var(--border, #EADBC8)';
+            btn.style.boxShadow = '0 4px 0 var(--border, #EADBC8)';
+          }
+        });
+      }
+
+      function renderHomeGrid() {
+        els.gameGrid.innerHTML = '';
+        GAMES.forEach(g => {
+          const countDone = appState.topicCounts[g.id] || 0;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `hub-card ${g.theme}`;
+          btn.id = `game-card-${g.id}`;
+          btn.innerHTML = `
+            <div class="flex items-start justify-between gap-2 w-full">
+              <span class="w-20 h-16 inline-flex items-center justify-center art-shadow" aria-hidden="true">${GAME_HERO_SVGS[g.id]}</span>
+              <span class="text-xs font-black px-2.5 py-1 rounded-full tabular-nums shrink-0" style="background-color:rgba(255,255,255,0.82); color:inherit;">
+                已答對 ${countDone} 題
+              </span>
+            </div>
+            <div>
+              <h3 class="text-xl font-black leading-tight">${g.title}</h3>
+              <p class="mt-1 text-sm font-bold opacity-90">${g.descByAge[appState.age]}</p>
+            </div>
+            <div class="text-sm font-black inline-flex items-center gap-1">
+              <span>開始探險</span>
+              <span aria-hidden="true">➜</span>
+            </div>
+          `;
+          btn.addEventListener('click', () => { playPop(); startGame(g.id); });
+          els.gameGrid.appendChild(btn);
+        });
+      }
+
+      function showView(name) {
+        clearTimers();
+        els.viewHome.hidden = name !== 'home';
+        els.viewGame.hidden = name !== 'game';
+        els.viewCelebrate.hidden = name !== 'celebrate';
+        const heading =
+          name === 'home' ? document.getElementById('home-heading')
+          : name === 'game' ? els.gameTitle
+          : document.getElementById('celebrate-heading');
+        if (heading) {
+          heading.setAttribute('tabindex', '-1');
+          heading.focus({ preventScroll: true });
+        }
+      }
+
+      /* =========================================================
+       * 8. GAME SESSION & INTERACTIVE STAGES
+       * ========================================================= */
+      function startGame(gameId) {
+        session.gameId = gameId;
+        session.index = 0;
+        session.usedKeys = new Set();
+        const meta = GAMES.find(g => g.id === gameId);
+        els.gameHeaderIcon.innerHTML = GAME_HERO_SVGS[gameId];
+        els.gameTitle.textContent = meta.title;
+        els.gameAgeSub.textContent = AGE_LABELS[appState.age];
+        showView('game');
+        loadQuestion();
+      }
+
+      function renderRoundProgress() {
+        els.roundProgText.textContent = `第 ${session.index + 1} / ${ROUND_LENGTH} 題`;
+        let html = '';
+        for (let i = 0; i < ROUND_LENGTH; i++) {
+          const filled = i < session.index || (i === session.index && session.answered);
+          html += `<span class="inline-flex items-center justify-center w-8 h-8">${uiStarSVG(filled)}</span>`;
+        }
+        els.roundStars.innerHTML = html;
+      }
+
+      function setFeedback(text, kind) {
+        const fb = els.feedbackBanner;
+        if (!text) {
+          fb.textContent = '';
+          fb.style.backgroundColor = 'transparent';
+          fb.style.color = 'inherit';
+          return;
+        }
+        fb.textContent = text;
+        if (kind === 'good') {
+          fb.style.backgroundColor = '#DCFCE7'; fb.style.color = '#14532D';
+        } else if (kind === 'try') {
+          fb.style.backgroundColor = '#FEF3C7'; fb.style.color = '#92400E';
+        } else {
+          fb.style.backgroundColor = '#E0F2FE'; fb.style.color = '#0C4A6E';
+        }
+        announceSR(text);
+      }
+
+      function loadQuestion() {
+        clearTimers();
+        session.questionToken += 1;
+        session.answered = false;
+        session.countedSet = new Set();
+        session.flownSet = new Set();
+        session.combined = false;
+        session.question = generateQuestion(session.gameId, appState.age);
+
+        const q = session.question;
+        els.gameMascot.innerHTML = bunnySVG('happy');
+        els.questionPrompt.textContent = q.prompt;
+        els.helperBar.innerHTML = '';
+        els.choicesArea.innerHTML = '';
+        els.nextActionBar.classList.add('hidden');
+        setFeedback('', 'none');
+        renderRoundProgress();
+
+        if (q.type === 'count') renderCountStage(q);
+        else if (q.type === 'compare') renderCompareStage(q);
+        else if (q.type === 'add') renderAddStage(q);
+        else if (q.type === 'sub') renderSubStage(q);
+        else if (q.type === 'shape_find') renderShapeFindStage(q);
+        else if (q.type === 'item_train') renderItemTrainStage(q);
+        else if (q.type === 'num_train') renderNumTrainStage(q);
+        else if (q.type === 'clock_read') renderClockReadStage(q);
+        else if (q.type === 'clock_set') renderClockSetStage(q);
+
+        if (appState.autoSpeak && appState.voiceOn) speak(q.speech);
+      }
+
+      /* --- GAME 1: TAP & COUNT --- */
+      function renderCountStage(q) {
+        const stage = els.playStage;
+        stage.innerHTML = '';
+        const hintTop = document.createElement('p');
+        hintTop.className = 'text-sm font-extrabold text-[#475569]';
+        hintTop.textContent = '點點看每個精緻插畫，米米兔會陪你一顆一顆數喔！';
+        stage.appendChild(hintTop);
+
+        const itemButtons = [];
+        function makeManipBtn(idx) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'manip-item';
+          btn.setAttribute('aria-label', `第 ${idx + 1} ${q.item.unit}${q.item.name}，點擊計數`);
+          btn.innerHTML = q.item.svg();
+          btn.addEventListener('click', () => toggleCountItem(idx, btn));
+          itemButtons.push({ idx, btn });
+          return btn;
+        }
+
+        if (q.mode === 'meadow') {
+          const wrap = document.createElement('div');
+          wrap.className = 'flex flex-wrap items-center justify-center gap-3 sm:gap-5 max-w-md py-2';
+          for (let i = 0; i < q.total; i++) wrap.appendChild(makeManipBtn(i));
+          stage.appendChild(wrap);
+        } else {
+          const framesWrap = document.createElement('div');
+          framesWrap.className = 'flex flex-wrap items-center justify-center gap-4';
+          const numFrames = q.mode === 'dualten' ? 2 : 1;
+          for (let f = 0; f < numFrames; f++) {
+            const frame = document.createElement('div');
+            frame.className = 'ten-frame';
+            frame.setAttribute('aria-label', numFrames === 2 ? `木質十格陣第 ${f + 1} 格板` : '木質十格陣');
+            for (let c = 0; c < 10; c++) {
+              const globalIdx = f * 10 + c;
+              const cell = document.createElement('div');
+              cell.className = 'ten-frame-cell';
+              if (globalIdx < q.total) cell.appendChild(makeManipBtn(globalIdx));
+              frame.appendChild(cell);
+            }
+            framesWrap.appendChild(frame);
+          }
+          stage.appendChild(framesWrap);
+        }
+
+        const helpBtn = document.createElement('button');
+        helpBtn.type = 'button';
+        helpBtn.className = 'btn-chunky btn-blue !px-5 text-sm sm:text-base';
+        helpBtn.textContent = '米米兔陪我一起數';
+        helpBtn.addEventListener('click', () => {
+          if (session.countWalkTimer) { clearInterval(session.countWalkTimer); session.countWalkTimer = null; }
+          session.countedSet.clear();
+          itemButtons.forEach(({ btn }) => {
+            btn.classList.remove('is-counted', 'anim-hop');
+            const b = btn.querySelector('.count-badge');
+            if (b) b.remove();
+          });
+          let step = 0;
+          const tick = () => {
+            if (step >= itemButtons.length || session.answered) {
+              clearInterval(session.countWalkTimer);
+              session.countWalkTimer = null;
+              return;
+            }
+            const { idx, btn } = itemButtons[step];
+            markCounted(idx, btn, step + 1);
+            step++;
+          };
+          tick();
+          session.countWalkTimer = setInterval(tick, 680);
+        });
+        els.helperBar.appendChild(helpBtn);
+
+        renderNumericChoices(q.choices, q.answer);
+      }
+
+      function markCounted(idx, btn, orderNum) {
+        session.countedSet.add(idx);
+        btn.classList.add('is-counted');
+        btn.classList.remove('anim-hop');
+        void btn.offsetWidth;
+        btn.classList.add('anim-hop');
+        let badge = btn.querySelector('.count-badge');
+        if (!badge) {
+          badge = document.createElement('span');
+          badge.className = 'count-badge tabular-nums';
+          btn.appendChild(badge);
+        }
+        badge.textContent = String(orderNum);
+        playCountNote(orderNum);
+        speak(String(orderNum));
+      }
+
+      function toggleCountItem(idx, btn) {
+        if (session.countedSet.has(idx)) {
+          const badge = btn.querySelector('.count-badge');
+          const num = badge ? Number(badge.textContent) : session.countedSet.size;
+          btn.classList.remove('anim-hop');
+          void btn.offsetWidth;
+          btn.classList.add('anim-hop');
+          playCountNote(num);
+          speak(String(num));
+          return;
+        }
+        markCounted(idx, btn, session.countedSet.size + 1);
+      }
+
+      /* --- GAME 2: STORYBOOK BALANCE SCALE COMPARE --- */
+      function renderCompareStage(q) {
+        const stage = els.playStage;
+        stage.innerHTML = '';
+        const showDots = q.left <= 10 && q.right <= 10;
+
+        function buildBasket(val, label, sideName, idPrefix) {
+          const dotsHTML = showDots
+            ? `<div class="flex flex-wrap justify-center gap-1 max-w-[160px]">${Array.from({ length: val }).map(() => `<span class="w-9 h-9 inline-block">${q.item.svg()}</span>`).join('')}</div>`
+            : `<div class="text-xs font-extrabold px-2.5 py-1 rounded-full" style="background-color:#FEF3C7; color:#78350F;">想想看哪邊數字大</div>`;
+          const numHTML = (appState.age !== '3-4')
+            ? `<div class="text-3xl sm:text-4xl font-black tabular-nums text-[#0F172A]">${label}</div>`
+            : `<div class="text-xs font-extrabold text-[#475569]">${sideName} <span id="${idPrefix}-reveal" class="hidden ml-1 text-base font-black text-[#0F766E] tabular-nums">(${val})</span></div>`;
+          return `
+            <div class="flex flex-col items-center justify-center gap-2 p-3 sm:p-4 rounded-2xl bg-white border-2 border-[#D97706] min-w-[132px] sm:min-w-[176px]" style="box-shadow:0 5px 0 #B45309;">
+              ${numHTML}
+              ${dotsHTML}
+            </div>
+          `;
+        }
+
+        const scaleContainer = document.createElement('div');
+        scaleContainer.className = 'w-full flex flex-col items-center gap-1 py-1';
+        scaleContainer.innerHTML = `
+          <div id="scale-beam" class="scale-beam-group flex items-center justify-center gap-3 sm:gap-6 w-full max-w-2xl">
+            ${buildBasket(q.left, q.leftLabel, '左邊籃子', 'cmp-left')}
+            <div id="scale-center-badge" class="w-16 h-16 sm:w-20 sm:h-20 rounded-full flex items-center justify-center text-3xl sm:text-4xl font-black shrink-0" style="background-color:#FEF3C7; color:#B45309; border:3px dashed #F59E0B;">?</div>
+            ${buildBasket(q.right, q.rightLabel, '右邊籃子', 'cmp-right')}
+          </div>
+          <!-- Illustrated Wooden Fulcrum SVG -->
+          <svg viewBox="0 0 360 66" class="w-64 sm:w-80 h-14 art-shadow" aria-hidden="true">
+            <rect x="20" y="6" width="320" height="12" rx="6" fill="url(#g-wood)" stroke="#451A03" stroke-width="2.4"/>
+            <circle cx="34" cy="12" r="4" fill="#FDE047"/><circle cx="326" cy="12" r="4" fill="#FDE047"/>
+            <polygon points="180,14 148,54 212,54" fill="url(#g-clock-bezel)" stroke="#78350F" stroke-width="2.8" stroke-linejoin="round"/>
+            <rect x="112" y="52" width="136" height="11" rx="5" fill="url(#g-wood)" stroke="#451A03" stroke-width="2.4"/>
+            <circle cx="180" cy="18" r="8" fill="url(#g-gold)" stroke="#78350F" stroke-width="2.4"/>
+          </svg>
+        `;
+        stage.appendChild(scaleContainer);
+
+        const options = q.showSymbols
+          ? [
+              { val: '>', label: '左邊大', visual: gatorSymbolSVG('>') },
+              { val: '=', label: '一樣大', visual: gatorSymbolSVG('=') },
+              { val: '<', label: '右邊大', visual: gatorSymbolSVG('<') }
+            ]
+          : [
+              { val: '>', label: '左邊比較多', sub: '左邊' },
+              { val: '=', label: '一樣多', sub: '相等' },
+              { val: '<', label: '右邊比較多', sub: '右邊' }
+            ];
+
+        options.forEach(opt => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn-answer !px-5 !py-3 flex flex-col items-center justify-center leading-tight gap-1';
+          if (opt.visual) {
+            btn.innerHTML = `${opt.visual}<span class="text-sm font-black text-[#1E293B]">${opt.label} (${opt.val})</span>`;
+          } else {
+            btn.innerHTML = `<span class="text-xl sm:text-2xl font-black">${opt.label}</span><span class="text-xs font-extrabold text-[#475569]">${opt.sub}</span>`;
+          }
+          btn.addEventListener('click', () => handleAnswer(opt.val, btn, () => {
+            const beam = document.getElementById('scale-beam');
+            const badge = document.getElementById('scale-center-badge');
+            const revL = document.getElementById('cmp-left-reveal');
+            const revR = document.getElementById('cmp-right-reveal');
+            if (revL) revL.classList.remove('hidden');
+            if (revR) revR.classList.remove('hidden');
+            if (badge) {
+              badge.innerHTML = q.showSymbols ? gatorSymbolSVG(q.answer) : q.answer;
+              badge.style.backgroundColor = '#DCFCE7';
+              badge.style.color = '#14532D';
+              badge.style.borderStyle = 'solid';
+              badge.style.borderColor = '#16A34A';
+            }
+            if (beam) {
+              const deg = q.answer === '>' ? -7 : q.answer === '<' ? 7 : 0;
+              beam.style.transform = `rotate(${deg}deg)`;
+            }
+          }));
+          els.choicesArea.appendChild(btn);
+        });
+      }
+
+      /* --- GAME 3: MAGIC ADDITION --- */
+      function renderAddStage(q) {
+        const stage = els.playStage;
+        stage.innerHTML = '';
+
+        const eq = document.createElement('div');
+        eq.className = 'flex items-center justify-center gap-2 sm:gap-4 text-3xl sm:text-5xl font-black tabular-nums';
+        if (q.missingMode) {
+          eq.innerHTML = `
+            <span class="px-3.5 py-1 rounded-xl" style="background-color:#FFE4E6; color:#9F1239;">${q.a}</span>
+            <span class="text-[#0F766E]">+</span>
+            <span id="eq-answer-slot" class="px-4 py-1 rounded-xl" style="background-color:#FEF3C7; color:#B45309; border:3px dashed #F59E0B;">?</span>
+            <span class="text-[#475569]">=</span>
+            <span class="px-3.5 py-1 rounded-xl" style="background-color:#DCFCE7; color:#14532D;">${q.total}</span>
+          `;
+        } else {
+          eq.innerHTML = `
+            <span class="px-3.5 py-1 rounded-xl" style="background-color:#FFE4E6; color:#9F1239;">${q.a}</span>
+            <span class="text-[#0F766E]">+</span>
+            <span class="px-3.5 py-1 rounded-xl" style="background-color:#DCFCE7; color:#14532D;">${q.b}</span>
+            <span class="text-[#475569]">=</span>
+            <span id="eq-answer-slot" class="px-4 py-1 rounded-xl" style="background-color:#FEF3C7; color:#B45309; border:3px dashed #F59E0B;">?</span>
+          `;
+        }
+        stage.appendChild(eq);
+
+        const visualHolder = document.createElement('div');
+        visualHolder.id = 'add-visual-holder';
+        visualHolder.className = 'w-full flex flex-wrap items-center justify-center gap-4 pt-2';
+        stage.appendChild(visualHolder);
+
+        function renderAddVisuals() {
+          visualHolder.innerHTML = '';
+          session.countedSet.clear();
+
+          if (q.missingMode) {
+            const frameCount = q.total > 10 ? 2 : 1;
+            const wrap = document.createElement('div');
+            wrap.className = 'flex flex-wrap items-center justify-center gap-3';
+            for (let f = 0; f < frameCount; f++) {
+              const frame = document.createElement('div');
+              frame.className = 'ten-frame';
+              for (let c = 0; c < 10; c++) {
+                const idx = f * 10 + c;
+                const cell = document.createElement('div');
+                cell.className = 'ten-frame-cell';
+                if (idx < q.a) {
+                  cell.innerHTML = `<span class="w-12 h-12 inline-block">${q.tA.svg()}</span>`;
+                } else if (idx < q.total) {
+                  const slotBtn = document.createElement('button');
+                  slotBtn.type = 'button';
+                  slotBtn.className = 'manip-item !w-full !h-full';
+                  slotBtn.style.borderColor = '#D97706';
+                  slotBtn.style.borderStyle = 'dashed';
+                  slotBtn.style.backgroundColor = '#FFFBEB';
+                  slotBtn.setAttribute('aria-label', `還要補上第 ${idx - q.a + 1} 個`);
+                  slotBtn.innerHTML = '<span class="text-xl font-black text-[#B45309]">?</span>';
+                  slotBtn.addEventListener('click', () => {
+                    if (!session.countedSet.has(idx)) {
+                      slotBtn.innerHTML = q.tB.svg();
+                      markCounted(idx, slotBtn, session.countedSet.size + 1);
+                    }
+                  });
+                  cell.appendChild(slotBtn);
+                }
+                frame.appendChild(cell);
+              }
+              wrap.appendChild(frame);
+            }
+            visualHolder.appendChild(wrap);
+            return;
+          }
+
+          if (session.combined) {
+            const frameCount = q.total > 10 ? 2 : 1;
+            const wrap = document.createElement('div');
+            wrap.className = 'flex flex-wrap items-center justify-center gap-3';
+            for (let f = 0; f < frameCount; f++) {
+              const frame = document.createElement('div');
+              frame.className = 'ten-frame';
+              for (let c = 0; c < 10; c++) {
+                const idx = f * 10 + c;
+                const cell = document.createElement('div');
+                cell.className = 'ten-frame-cell';
+                if (idx < q.total) {
+                  const itemBtn = document.createElement('button');
+                  itemBtn.type = 'button';
+                  itemBtn.className = 'manip-item !w-full !h-full';
+                  itemBtn.setAttribute('aria-label', `第 ${idx + 1} 個圖案，點擊計數`);
+                  itemBtn.innerHTML = idx < q.a ? q.tA.svg() : q.tB.svg();
+                  itemBtn.addEventListener('click', () => toggleCountItem(idx, itemBtn));
+                  cell.appendChild(itemBtn);
+                }
+                frame.appendChild(cell);
+              }
+              wrap.appendChild(frame);
+            }
+            visualHolder.appendChild(wrap);
+          } else {
+            const grpA = document.createElement('div');
+            grpA.className = 'flex flex-wrap justify-center gap-1.5 p-3 rounded-2xl max-w-[250px]';
+            grpA.style.backgroundColor = '#FFF1F2';
+            grpA.style.border = '2px solid #FDA4AF';
+            for (let i = 0; i < q.a; i++) {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'manip-item !w-14 !h-14';
+              btn.setAttribute('aria-label', `左邊第 ${i + 1} 個 ${q.tA.name}`);
+              btn.innerHTML = q.tA.svg();
+              btn.addEventListener('click', () => toggleCountItem(i, btn));
+              grpA.appendChild(btn);
+            }
+
+            const plusEl = document.createElement('span');
+            plusEl.className = 'text-3xl font-black text-[#0F766E]';
+            plusEl.textContent = '+';
+            plusEl.setAttribute('aria-hidden', 'true');
+
+            const grpB = document.createElement('div');
+            grpB.className = 'flex flex-wrap justify-center gap-1.5 p-3 rounded-2xl max-w-[250px]';
+            grpB.style.backgroundColor = '#F0FDF4';
+            grpB.style.border = '2px solid #86EFAC';
+            for (let j = 0; j < q.b; j++) {
+              const idx = q.a + j;
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'manip-item !w-14 !h-14';
+              btn.setAttribute('aria-label', `右邊第 ${j + 1} 個 ${q.tB.name}`);
+              btn.innerHTML = q.tB.svg();
+              btn.addEventListener('click', () => toggleCountItem(idx, btn));
+              grpB.appendChild(btn);
+            }
+            visualHolder.appendChild(grpA);
+            visualHolder.appendChild(plusEl);
+            visualHolder.appendChild(grpB);
+          }
+        }
+
+        renderAddVisuals();
+
+        if (!q.missingMode) {
+          const combineBtn = document.createElement('button');
+          combineBtn.type = 'button';
+          combineBtn.className = 'btn-chunky btn-blue !px-5 text-sm sm:text-base';
+          combineBtn.innerHTML = '<span id="combine-label">合起來放進木質十格陣！</span>';
+          combineBtn.addEventListener('click', () => {
+            session.combined = !session.combined;
+            playPop();
+            renderAddVisuals();
+            const lbl = document.getElementById('combine-label');
+            if (lbl) lbl.textContent = session.combined ? '分開成兩邊看' : '合起來放進木質十格陣！';
+            if (session.combined && q.total > 10) {
+              setFeedback('滿 10 個排滿一盤，再加上旁邊剩下的更好算喔！', 'info');
+            }
+          });
+          els.helperBar.appendChild(combineBtn);
+        } else {
+          const hint = document.createElement('p');
+          hint.className = 'text-sm font-extrabold text-[#475569]';
+          hint.textContent = '點點看虛線問號格子，補滿看看還需要幾個！';
+          els.helperBar.appendChild(hint);
+        }
+
+        renderNumericChoices(q.choices, q.answer, () => {
+          const slot = document.getElementById('eq-answer-slot');
+          if (slot) {
+            slot.textContent = String(q.answer);
+            slot.style.backgroundColor = '#DCFCE7';
+            slot.style.color = '#14532D';
+            slot.style.borderStyle = 'solid';
+            slot.style.borderColor = '#16A34A';
+          }
+        });
+      }
+
+      /* --- GAME 4: FLY-AWAY SUBTRACTION --- */
+      function renderSubStage(q) {
+        const stage = els.playStage;
+        stage.innerHTML = '';
+
+        const eq = document.createElement('div');
+        eq.className = 'flex items-center justify-center gap-2 sm:gap-4 text-3xl sm:text-5xl font-black tabular-nums';
+        eq.innerHTML = `
+          <span class="px-3.5 py-1 rounded-xl" style="background-color:#E0F2FE; color:#0C4A6E;">${q.total}</span>
+          <span class="text-[#BE123C]">−</span>
+          <span class="px-3.5 py-1 rounded-xl" style="background-color:#FFE4E6; color:#9F1239;">${q.take}</span>
+          <span class="text-[#475569]">=</span>
+          <span id="eq-sub-slot" class="px-4 py-1 rounded-xl" style="background-color:#FEF3C7; color:#B45309; border:3px dashed #F59E0B;">?</span>
+        `;
+        stage.appendChild(eq);
+
+        const statusLine = document.createElement('p');
+        statusLine.id = 'sub-status-line';
+        statusLine.className = 'text-sm font-extrabold text-[#475569]';
+        statusLine.textContent = `點點看圖案，讓 ${q.take} ${q.item.unit}${q.item.name}飛走（已飛走 0 / ${q.take}）`;
+        stage.appendChild(statusLine);
+
+        const grid = document.createElement('div');
+        grid.className = 'flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 max-w-xl py-1';
+
+        const buttons = [];
+        for (let i = 0; i < q.total; i++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'manip-item';
+          btn.setAttribute('aria-label', `第 ${i + 1} ${q.item.unit}${q.item.name}`);
+          btn.innerHTML = q.item.svg();
+          btn.addEventListener('click', () => {
+            if (session.flownSet.has(i)) return;
+            if (session.flownSet.size < q.take) {
+              session.flownSet.add(i);
+              btn.classList.add('is-flown');
+              btn.setAttribute('aria-label', `已飛走的${q.item.name}`);
+              playWhoosh();
+              const leftToFly = q.take - session.flownSet.size;
+              if (leftToFly > 0) {
+                statusLine.textContent = `飛走了 ${session.flownSet.size} ${q.item.unit}！還要再飛走 ${leftToFly} ${q.item.unit}`;
+              } else {
+                statusLine.textContent = `飛走 ${q.take} ${q.item.unit}囉！現在點剩下的數數看有幾${q.item.unit}！`;
+                speak(`飛走${q.take}${q.item.unit}囉，數數看還剩下幾${q.item.unit}？`);
+              }
+            } else {
+              toggleCountItem(i, btn);
+            }
+          });
+          buttons.push({ i, btn });
+          grid.appendChild(btn);
+        }
+        stage.appendChild(grid);
+
+        const flyAllBtn = document.createElement('button');
+        flyAllBtn.type = 'button';
+        flyAllBtn.className = 'btn-chunky btn-blue !px-5 text-sm sm:text-base';
+        flyAllBtn.textContent = `幫我飛走 ${q.take} ${q.item.unit}`;
+        flyAllBtn.addEventListener('click', () => {
+          const myToken = session.questionToken;
+          let delay = 0;
+          for (let k = buttons.length - 1; k >= 0 && session.flownSet.size < q.take; k--) {
+            const { i, btn } = buttons[k];
+            if (!session.flownSet.has(i)) {
+              session.flownSet.add(i);
+              setTimeout(() => {
+                if (session.questionToken !== myToken) return;
+                btn.classList.add('is-flown');
+                playWhoosh();
+              }, delay);
+              delay += 180;
+            }
+          }
+          setTimeout(() => {
+            if (session.questionToken !== myToken) return;
+            statusLine.textContent = `飛走 ${q.take} ${q.item.unit}囉！點點看剩下的數一數吧！`;
+          }, delay + 50);
+        });
+        els.helperBar.appendChild(flyAllBtn);
+
+        renderNumericChoices(q.choices, q.answer, () => {
+          const slot = document.getElementById('eq-sub-slot');
+          if (slot) {
+            slot.textContent = String(q.answer);
+            slot.style.backgroundColor = '#DCFCE7';
+            slot.style.color = '#14532D';
+            slot.style.borderStyle = 'solid';
+            slot.style.borderColor = '#16A34A';
+          }
+        });
+      }
+
+      /* --- GAME 5A: SHAPE FIND --- */
+      function renderShapeFindStage(q) {
+        const stage = els.playStage;
+        stage.innerHTML = `
+          <div class="text-center flex flex-col items-center gap-2 py-2">
+            <div class="w-20 h-20 art-shadow" aria-hidden="true">${AGE_BADGE_SVGS['5']}</div>
+            <div class="text-xl sm:text-2xl font-black text-[#0F172A]">請從下方選出正確的微笑形狀！</div>
+          </div>
+        `;
+
+        q.options.forEach(sh => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn-answer !p-4 flex flex-col items-center justify-center gap-1.5 min-w-[126px] min-h-[132px]';
+          const showLabelText = appState.age !== '3-4';
+          if (!showLabelText) btn.setAttribute('aria-label', sh.name);
+          btn.innerHTML = `
+            <span class="w-20 h-20 inline-block">${sh.svg()}</span>
+            ${showLabelText ? `<span class="text-base font-black text-[#1E293B]">${sh.name}</span>` : ''}
+          `;
+          btn.addEventListener('click', () => handleAnswer(sh.id, btn, () => {
+            stage.innerHTML = `
+              <div class="flex flex-col items-center gap-2 anim-hop">
+                <span class="w-24 h-24 inline-block">${sh.svg()}</span>
+                <div class="text-2xl font-black text-[#14532D]">答對了！這就是「${sh.name}」！</div>
+              </div>
+            `;
+          }));
+          els.choicesArea.appendChild(btn);
+        });
+      }
+
+      /* --- GAME 5B: VISUAL STEAM TRAIN PATTERN --- */
+      function renderItemTrainStage(q) {
+        const stage = els.playStage;
+        stage.innerHTML = '';
+
+        const wrap = document.createElement('div');
+        wrap.className = 'train-track-wrap flex flex-col items-center';
+
+        const trainRow = document.createElement('div');
+        trainRow.className = 'flex flex-wrap items-end justify-center gap-1 pt-2 px-1';
+        trainRow.insertAdjacentHTML('beforeend', locomotiveSVG());
+
+        q.seq.forEach((item, idx) => {
+          const car = document.createElement('div');
+          car.className = 'train-car';
+          car.setAttribute('aria-label', `第 ${idx + 1} 節車廂：${item.name}`);
+          car.innerHTML = `<span class="w-14 h-14 inline-block">${item.svg()}</span>`;
+          trainRow.appendChild(car);
+          const coupler = document.createElement('span');
+          coupler.className = 'train-coupler';
+          coupler.setAttribute('aria-hidden', 'true');
+          trainRow.appendChild(coupler);
+        });
+
+        const mysteryCar = document.createElement('div');
+        mysteryCar.id = 'mystery-train-car';
+        mysteryCar.className = 'train-car is-mystery';
+        mysteryCar.setAttribute('aria-label', '最後一節問號車廂');
+        mysteryCar.innerHTML = '<span class="text-3xl font-black text-[#C2410C]">?</span>';
+        trainRow.appendChild(mysteryCar);
+
+        const track = document.createElement('div');
+        track.className = 'train-track-bar w-full max-w-2xl';
+        track.setAttribute('aria-hidden', 'true');
+
+        wrap.appendChild(trainRow);
+        wrap.appendChild(track);
+        stage.appendChild(wrap);
+
+        q.options.forEach(item => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn-answer !p-3 flex flex-col items-center justify-center gap-1 min-w-[112px] min-h-[112px]';
+          btn.innerHTML = `
+            <span class="w-16 h-14 inline-block">${item.svg()}</span>
+            <span class="text-sm font-black text-[#334155]">${item.name}</span>
+          `;
+          btn.addEventListener('click', () => handleAnswer(item.id, btn, () => {
+            const mc = document.getElementById('mystery-train-car');
+            if (mc) {
+              mc.classList.remove('is-mystery');
+              mc.style.borderColor = '#16A34A';
+              mc.style.background = '#DCFCE7';
+              mc.innerHTML = `<span class="w-14 h-14 inline-block anim-hop">${item.svg()}</span>`;
+            }
+          }));
+          els.choicesArea.appendChild(btn);
+        });
+      }
+
+      /* --- GAME 5C: NUMBER SEQUENCE STEAM TRAIN (6-7yo) --- */
+      function renderNumTrainStage(q) {
+        const stage = els.playStage;
+        stage.innerHTML = '';
+
+        const wrap = document.createElement('div');
+        wrap.className = 'train-track-wrap flex flex-col items-center';
+
+        const trainRow = document.createElement('div');
+        trainRow.className = 'flex flex-wrap items-end justify-center gap-1 pt-2 px-1';
+        trainRow.insertAdjacentHTML('beforeend', locomotiveSVG());
+
+        q.seq.forEach(num => {
+          const car = document.createElement('div');
+          car.className = 'train-car text-3xl font-black tabular-nums text-[#0C4A6E]';
+          car.textContent = String(num);
+          trainRow.appendChild(car);
+          const coupler = document.createElement('span');
+          coupler.className = 'train-coupler';
+          coupler.setAttribute('aria-hidden', 'true');
+          trainRow.appendChild(coupler);
+        });
+
+        const mysteryCar = document.createElement('div');
+        mysteryCar.id = 'mystery-num-car';
+        mysteryCar.className = 'train-car is-mystery text-3xl font-black text-[#C2410C]';
+        mysteryCar.textContent = '?';
+        trainRow.appendChild(mysteryCar);
+
+        const track = document.createElement('div');
+        track.className = 'train-track-bar w-full max-w-2xl';
+        track.setAttribute('aria-hidden', 'true');
+
+        wrap.appendChild(trainRow);
+        wrap.appendChild(track);
+        stage.appendChild(wrap);
+
+        const hint = document.createElement('p');
+        hint.className = 'text-sm font-extrabold text-[#475569]';
+        hint.textContent = q.step > 0 ? '觀察看看，每一節車廂都多了幾個呢？' : '觀察看看，每一節車廂都少了幾個呢？';
+        els.helperBar.appendChild(hint);
+
+        renderNumericChoices(q.choices, q.answer, () => {
+          const mc = document.getElementById('mystery-num-car');
+          if (mc) {
+            mc.classList.remove('is-mystery');
+            mc.style.borderColor = '#16A34A';
+            mc.style.background = '#DCFCE7';
+            mc.style.color = '#14532D';
+            mc.textContent = String(q.answer);
+          }
+        });
+      }
+
+      /* --- GAME 6A: CLOCK READ --- */
+      function renderClockReadStage(q) {
+        const stage = els.playStage;
+        stage.innerHTML = `
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-5">
+            ${buildClockSVG(q.hour, q.minute)}
+            <div class="flex flex-col gap-2 text-sm font-extrabold bg-white text-[#1E293B] p-4 rounded-2xl border-2 border-[#E2E8F0]">
+              <div class="flex items-center gap-2"><span class="w-4 h-4 rounded-full inline-block" style="background-color:#DC2626;" aria-hidden="true"></span><span>短的紅針 ＝ 幾點（時針）</span></div>
+              <div class="flex items-center gap-2"><span class="w-4 h-4 rounded-full inline-block" style="background-color:#1D4ED8;" aria-hidden="true"></span><span>長的藍針 ＝ 幾分（分針）</span></div>
+              <div class="text-xs text-[#475569] pt-1">藍針指著 12 是整點${appState.age === '6-7' ? '，指著 6 是半點喔！' : '喔！'}</div>
+            </div>
+          </div>
+        `;
+
+        q.options.forEach(opt => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn-answer !px-5 !py-3 flex flex-col items-center justify-center min-w-[128px]';
+          btn.innerHTML = `
+            <span class="text-xl sm:text-2xl font-black">${formatTimeLabel(opt.h, opt.m)}</span>
+            <span class="text-sm font-extrabold tabular-nums text-[#475569]">${formatTimeDigital(opt.h, opt.m)}</span>
+          `;
+          btn.addEventListener('click', () => handleAnswer(opt.id, btn));
+          els.choicesArea.appendChild(btn);
+        });
+      }
+
+      /* --- GAME 6B: INTERACTIVE SPIN-THE-CLOCK --- */
+      function renderClockSetStage(q) {
+        session.clockUserHour = q.startHour;
+        session.clockUserMin = q.startMin;
+
+        const stage = els.playStage;
+        stage.innerHTML = `
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-5">
+            <div id="interactive-clock-face">${buildClockSVG(session.clockUserHour, session.clockUserMin)}</div>
+            <div class="flex flex-col items-center gap-3">
+              <div class="px-5 py-2.5 rounded-2xl bg-white border-2 border-[#CBD5E1] text-center">
+                <div class="text-xs font-extrabold text-[#475569]">你現在撥的時間</div>
+                <div id="clock-live-readout" class="text-2xl sm:text-3xl font-black tabular-nums text-[#0F172A]">${formatTimeLabel(session.clockUserHour, session.clockUserMin)}</div>
+              </div>
+              <div class="flex flex-wrap justify-center gap-2">
+                <button type="button" id="btn-clock-h-minus" class="btn-chunky btn-soft !px-4 text-base">◀ 少 1 小時</button>
+                <button type="button" id="btn-clock-h-plus" class="btn-chunky btn-soft !px-4 text-base">多 1 小時 ▶</button>
+              </div>
+              ${q.allowHalf ? `<button type="button" id="btn-clock-toggle-half" class="btn-chunky btn-blue !px-5 text-sm sm:text-base">切換 整點 / 半點（:00 / :30）</button>` : ''}
+            </div>
+          </div>
+        `;
+
+        function refreshClock() {
+          document.getElementById('interactive-clock-face').innerHTML = buildClockSVG(session.clockUserHour, session.clockUserMin);
+          const readout = document.getElementById('clock-live-readout');
+          const txt = `${formatTimeLabel(session.clockUserHour, session.clockUserMin)} (${formatTimeDigital(session.clockUserHour, session.clockUserMin)})`;
+          readout.textContent = formatTimeLabel(session.clockUserHour, session.clockUserMin);
+          announceSR(`現在撥到 ${txt}`);
+        }
+
+        document.getElementById('btn-clock-h-minus').addEventListener('click', () => {
+          if (session.answered) return;
+          session.clockUserHour = session.clockUserHour === 1 ? 12 : session.clockUserHour - 1;
+          playPop(); refreshClock();
+        });
+        document.getElementById('btn-clock-h-plus').addEventListener('click', () => {
+          if (session.answered) return;
+          session.clockUserHour = session.clockUserHour === 12 ? 1 : session.clockUserHour + 1;
+          playPop(); refreshClock();
+        });
+        const halfBtn = document.getElementById('btn-clock-toggle-half');
+        if (halfBtn) {
+          halfBtn.addEventListener('click', () => {
+            if (session.answered) return;
+            session.clockUserMin = session.clockUserMin === 0 ? 30 : 0;
+            playPop(); refreshClock();
+          });
+        }
+
+        const confirmBtn = document.createElement('button');
+        confirmBtn.type = 'button';
+        confirmBtn.className = 'btn-chunky btn-primary !px-8 !py-3.5 text-xl';
+        confirmBtn.textContent = '我撥好了！檢查答案';
+        confirmBtn.addEventListener('click', () => {
+          handleAnswer(`${session.clockUserHour}:${session.clockUserMin}`, confirmBtn);
+        });
+        els.choicesArea.appendChild(confirmBtn);
+      }
+
+      /* --- SHARED NUMERIC CHOICE RENDERER --- */
+      function renderNumericChoices(choices, correctAnswer, onRightExtra) {
+        choices.forEach(num => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn-answer tabular-nums';
+          btn.textContent = String(num);
+          btn.addEventListener('click', () => handleAnswer(num, btn, onRightExtra));
+          els.choicesArea.appendChild(btn);
+        });
+      }
+
+      /* --- EVALUATION & SPARKLES --- */
+      const PRAISES = [
+        '太棒了！你答對了！',
+        '好厲害喔！完全正確！',
+        '哇！小小數學家真聰明！',
+        '答對囉！給你一顆閃亮金星星！',
+        '好棒喔！米米兔幫你拍拍手！'
+      ];
+      const ENCOURAGES = [
+        '差一點點喔！再數數看，你可以的！',
+        '沒關係，我們再試一次看看！',
+        '加油喔！可以點圖案慢慢數！'
+      ];
+
+      function spawnSparkles() {
+        if (appState.reduceMotion) return;
+        const stage = els.playStage;
+        for (let i = 0; i < 8; i++) {
+          const sp = document.createElement('span');
+          sp.className = 'anim-confetti pointer-events-none absolute w-7 h-7';
+          sp.setAttribute('aria-hidden', 'true');
+          sp.innerHTML = uiStarSVG(true);
+          sp.style.left = `${16 + Math.random() * 68}%`;
+          sp.style.top = `${32 + Math.random() * 38}%`;
+          stage.appendChild(sp);
+          setTimeout(() => sp.remove(), 950);
+        }
+      }
+
+      function handleAnswer(selectedValue, btnEl, onRightExtra) {
+        if (session.answered) return;
+        const q = session.question;
+        if (selectedValue === q.answer) {
+          session.answered = true;
+          clearTimers();
+          btnEl.classList.add('is-correct', 'anim-hop');
+          els.choicesArea.querySelectorAll('button').forEach(b => { if (b !== btnEl) b.disabled = true; });
+          if (typeof onRightExtra === 'function') onRightExtra();
+
+          appState.stars += 1;
+          appState.topicCounts[session.gameId] = (appState.topicCounts[session.gameId] || 0) + 1;
+          saveState();
+          updateHeaderControls();
+          renderRoundProgress();
+
+          els.gameMascot.innerHTML = bunnySVG('cheer');
+          const praise = pickRandom(PRAISES);
+          setFeedback(praise, 'good');
+          playSuccess();
+          speak(praise);
+          spawnSparkles();
+
+          const isLast = session.index + 1 >= ROUND_LENGTH;
+          els.nextBtnLabel.textContent = isLast ? '領取精緻貼紙！' : '下一題';
+          els.nextActionBar.classList.remove('hidden');
+          document.getElementById('btn-next-question').focus({ preventScroll: true });
+        } else {
+          btnEl.classList.add('is-wrong');
+          btnEl.classList.remove('anim-wiggle');
+          void btnEl.offsetWidth;
+          btnEl.classList.add('anim-wiggle');
+          els.gameMascot.innerHTML = bunnySVG('encourage');
+          const encourage = pickRandom(ENCOURAGES);
+          setFeedback(encourage, 'try');
+          playGentleTryAgain();
+          speak(encourage);
+        }
+      }
+
+      function advanceOrFinishRound() {
+        if (session.index + 1 < ROUND_LENGTH) {
+          session.index += 1;
+          loadQuestion();
+        } else {
+          finishRound();
+        }
+      }
+
+      function finishRound() {
+        appState.roundsCompleted += 1;
+        const locked = STICKERS.filter(s => !appState.unlockedStickers.includes(s.id));
+        let awarded, isNew = false;
+        if (locked.length > 0) {
+          awarded = pickRandom(locked);
+          appState.unlockedStickers.push(awarded.id);
+          isNew = true;
+        } else {
+          awarded = pickRandom(STICKERS);
+        }
+        saveState();
+        updateHeaderControls();
+        renderHomeGrid();
+
+        els.celebrateMascot.innerHTML = bunnySVG('cheer');
+        document.getElementById('unlocked-sticker-svg').innerHTML = awarded.svg();
+        document.getElementById('unlocked-sticker-name').textContent = awarded.name;
+        document.getElementById('unlocked-sticker-tag').textContent = isNew
+          ? `新解鎖！(${appState.unlockedStickers.length}/${STICKERS.length})`
+          : '全部貼紙都收集齊了！超級大師！';
+        document.getElementById('celebrate-message').textContent = isNew
+          ? `你完成了 5 題挑戰，獲得了「${awarded.name}」精緻貼紙！`
+          : `你又完成了一輪 5 題挑戰，目前已經收集了 ${appState.stars} 顆星星！`;
+
+        showView('celebrate');
+        playFanfare();
+        speak(isNew ? `太棒了！探險大成功！你獲得了新貼紙，${awarded.name}！` : '太棒了！探險大成功！你真是小小數學高手！');
+      }
+
+      /* =========================================================
+       * 9. STICKER ALBUM & PARENT CORNER DIALOGS
+       * ========================================================= */
+      let lastDialogTrigger = null;
+
+      function openDialog(dialogEl, triggerEl) {
+        lastDialogTrigger = triggerEl || document.activeElement;
+        if (typeof dialogEl.showModal === 'function') dialogEl.showModal();
+        else dialogEl.setAttribute('open', '');
+      }
+
+      function closeDialog(dialogEl) {
+        if (typeof dialogEl.close === 'function' && dialogEl.open) dialogEl.close();
+        else dialogEl.removeAttribute('open');
+        if (lastDialogTrigger && lastDialogTrigger.isConnected) lastDialogTrigger.focus();
+        lastDialogTrigger = null;
+      }
+
+      function renderStickerModal() {
+        const grid = document.getElementById('sticker-grid');
+        grid.innerHTML = '';
+        document.getElementById('stickers-subtitle').textContent =
+          `已收集 ${appState.unlockedStickers.length} / ${STICKERS.length} 張貼紙，每完成 5 題探險就會解鎖一張！`;
+
+        STICKERS.forEach(st => {
+          const owned = appState.unlockedStickers.includes(st.id);
+          const card = document.createElement('div');
+          card.className = 'rounded-2xl p-3.5 flex flex-col items-center justify-center gap-2 text-center border-2';
+          if (owned) {
+            card.style.backgroundColor = st.bg;
+            card.style.borderColor = st.border;
+            card.style.color = '#1E293B';
+            card.innerHTML = `
+              <div class="w-20 h-20 flex items-center justify-center sticker-vinyl" aria-hidden="true">${st.svg()}</div>
+              <div class="text-sm font-black">${st.name}</div>
+            `;
+          } else {
+            card.style.backgroundColor = 'var(--background, #F8FAFC)';
+            card.style.borderColor = 'var(--border, #CBD5E1)';
+            card.style.borderStyle = 'dashed';
+            card.innerHTML = `
+              <div class="w-20 h-20 flex items-center justify-center opacity-20 grayscale" aria-hidden="true">${st.svg()}</div>
+              <div class="text-xs font-bold text-[var(--muted-foreground,#64748B)]">尚未解鎖</div>
+            `;
+          }
+          grid.appendChild(card);
+        });
+      }
+
+      function renderParentModal() {
+        const grid = document.getElementById('parent-stats-grid');
+        grid.innerHTML = '';
+        GAMES.forEach(g => {
+          const val = appState.topicCounts[g.id] || 0;
+          const item = document.createElement('div');
+          item.className = 'rounded-xl p-3 border border-[var(--border,#EADBC8)] flex items-center gap-2.5';
+          item.innerHTML = `
+            <span class="w-10 h-8 shrink-0 inline-flex" aria-hidden="true">${GAME_HERO_SVGS[g.id]}</span>
+            <div>
+              <div class="text-xs font-bold text-[var(--muted-foreground,#5C4B3B)]">${g.title}</div>
+              <div class="text-lg font-black tabular-nums">${val} <span class="text-xs font-bold">題答對</span></div>
+            </div>
+          `;
+          grid.appendChild(item);
+        });
+
+        const slowBtn = document.getElementById('btn-rate-slow');
+        const normBtn = document.getElementById('btn-rate-normal');
+        const isSlow = appState.speechRate <= 0.9;
+        slowBtn.setAttribute('aria-pressed', String(isSlow));
+        normBtn.setAttribute('aria-pressed', String(!isSlow));
+        slowBtn.style.backgroundColor = isSlow ? '#0F766E' : '';
+        slowBtn.style.color = isSlow ? '#FFFFFF' : '';
+        normBtn.style.backgroundColor = !isSlow ? '#0F766E' : '';
+        normBtn.style.color = !isSlow ? '#FFFFFF' : '';
+
+        const motionBtn = document.getElementById('btn-toggle-motion');
+        motionBtn.setAttribute('aria-pressed', String(appState.reduceMotion));
+        motionBtn.textContent = appState.reduceMotion ? '目前：已減少動畫' : '目前：開啟動畫';
+
+        const autoBtn = document.getElementById('btn-toggle-autospeak');
+        autoBtn.setAttribute('aria-pressed', String(appState.autoSpeak));
+        autoBtn.textContent = appState.autoSpeak ? '目前：開啟' : '目前：關閉';
+
+        document.getElementById('btn-reset-confirm').classList.add('hidden');
+      }
+
+      /* =========================================================
+       * 10. EVENT BINDINGS & INIT
+       * ========================================================= */
+      function bindEvents() {
+        document.getElementById('btn-home-logo').addEventListener('click', () => { playPop(); renderHomeGrid(); showView('home'); });
+        document.getElementById('btn-back-home').addEventListener('click', () => { playPop(); renderHomeGrid(); showView('home'); });
+        document.getElementById('btn-celebrate-home').addEventListener('click', () => { playPop(); renderHomeGrid(); showView('home'); });
+        document.getElementById('btn-play-again').addEventListener('click', () => { playPop(); if (session.gameId) startGame(session.gameId); });
+        document.getElementById('btn-next-question').addEventListener('click', () => { playPop(); advanceOrFinishRound(); });
+        document.getElementById('btn-read-aloud').addEventListener('click', () => { playPop(); if (session.question) speak(session.question.speech, true); });
+
+        document.getElementById('btn-toggle-voice').addEventListener('click', () => {
+          appState.voiceOn = !appState.voiceOn;
+          if (!appState.voiceOn && typeof window.speechSynthesis !== 'undefined') window.speechSynthesis.cancel();
+          saveState(); updateHeaderControls(); playPop();
+          announceSR(appState.voiceOn ? '已開啟語音朗讀' : '已關閉語音朗讀');
+        });
+        document.getElementById('btn-toggle-sfx').addEventListener('click', () => {
+          appState.sfxOn = !appState.sfxOn;
+          saveState(); updateHeaderControls();
+          if (appState.sfxOn) playPop();
+          announceSR(appState.sfxOn ? '已開啟遊戲音效' : '已關閉遊戲音效');
+        });
+
+        document.querySelectorAll('.age-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            appState.age = btn.dataset.age;
+            saveState(); renderAgeSelector(); renderHomeGrid(); playPop();
+            speak(`已切換到${AGE_LABELS[appState.age]}`);
+          });
+        });
+
+        const openStickers = (e) => { playPop(); renderStickerModal(); openDialog(els.dialogStickers, e.currentTarget); };
+        document.getElementById('btn-open-stickers').addEventListener('click', openStickers);
+        document.getElementById('btn-celebrate-stickers').addEventListener('click', openStickers);
+        document.getElementById('btn-close-stickers').addEventListener('click', () => closeDialog(els.dialogStickers));
+        els.dialogStickers.addEventListener('click', (e) => { if (e.target === els.dialogStickers) closeDialog(els.dialogStickers); });
+        els.dialogStickers.addEventListener('cancel', (e) => { e.preventDefault(); closeDialog(els.dialogStickers); });
+
+        document.getElementById('btn-open-parent').addEventListener('click', (e) => { playPop(); renderParentModal(); openDialog(els.dialogParent, e.currentTarget); });
+        document.getElementById('btn-close-parent').addEventListener('click', () => closeDialog(els.dialogParent));
+        els.dialogParent.addEventListener('click', (e) => { if (e.target === els.dialogParent) closeDialog(els.dialogParent); });
+        els.dialogParent.addEventListener('cancel', (e) => { e.preventDefault(); closeDialog(els.dialogParent); });
+
+        document.getElementById('btn-rate-slow').addEventListener('click', () => {
+          appState.speechRate = 0.82; saveState(); renderParentModal(); speak('這是慢速清楚的朗讀速度', true);
+        });
+        document.getElementById('btn-rate-normal').addEventListener('click', () => {
+          appState.speechRate = 1.0; saveState(); renderParentModal(); speak('這是正常的朗讀速度', true);
+        });
+        document.getElementById('btn-toggle-motion').addEventListener('click', () => {
+          appState.reduceMotion = !appState.reduceMotion; saveState(); applyMotionPreference(); renderParentModal();
+        });
+        document.getElementById('btn-toggle-autospeak').addEventListener('click', () => {
+          appState.autoSpeak = !appState.autoSpeak; saveState(); renderParentModal();
+        });
+        document.getElementById('btn-reset-request').addEventListener('click', () => {
+          document.getElementById('btn-reset-confirm').classList.remove('hidden');
+        });
+        document.getElementById('btn-reset-confirm').addEventListener('click', () => {
+          const keepPrefs = {
+            age: appState.age, voiceOn: appState.voiceOn, autoSpeak: appState.autoSpeak,
+            sfxOn: appState.sfxOn, speechRate: appState.speechRate, reduceMotion: appState.reduceMotion
+          };
+          appState = { ...cloneDefaultState(), ...keepPrefs };
+          saveState(); updateHeaderControls(); renderHomeGrid(); renderParentModal();
+          announceSR('已重設所有星星與貼紙進度');
+        });
+      }
+
+      function init() {
+        els.headerMascot.innerHTML = bunnySVG('happy');
+        els.homeMascot.innerHTML = bunnySVG('happy');
+        document.getElementById('header-star-svg').innerHTML = uiStarSVG(true);
+        document.getElementById('home-star-icon').innerHTML = uiStarSVG(true);
+        document.getElementById('home-trophy-icon').innerHTML = uiTrophySVG();
+        document.getElementById('badge-age-3-4').innerHTML = AGE_BADGE_SVGS['3-4'];
+        document.getElementById('badge-age-5').innerHTML = AGE_BADGE_SVGS['5'];
+        document.getElementById('badge-age-6-7').innerHTML = AGE_BADGE_SVGS['6-7'];
+        applyMotionPreference();
+        updateHeaderControls();
+        renderAgeSelector();
+        renderHomeGrid();
+        bindEvents();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
