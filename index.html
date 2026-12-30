@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>小孩互動網頁樂園</title>
+  <meta name="description" content="專為孩子打造的互動學習與小遊戲總入口，包含小小生活英語探險島、數學小遊戲、塗鴉畫板與識字卡片。" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", ui-rounded, system-ui, -apple-system, sans-serif;
+      background: #fff9ec;
+      color: #292524;
+      padding: 36px 16px 48px;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      margin: 0 0 8px;
+      color: #d95d00;
+      letter-spacing: -0.01em;
+    }
+    p.subtitle {
+      margin: 0;
+      font-size: 1rem;
+      color: #57534e;
+    }
+    .grid {
+      width: 100%;
+      max-width: 980px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-decoration: none;
+      background: #ffffff;
+      border: 1.5px solid #f0e6d2;
+      border-radius: 18px;
+      padding: 26px 20px 22px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.07);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+      color: #1f2937;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.11);
+      border-color: #f59e0b;
+    }
+    .card:focus-visible {
+      outline: 3px solid #0284c7;
+      outline-offset: 3px;
+    }
+    .card-featured {
+      border-color: #f59e0b;
+    }
+    .badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      background: #fef3c7;
+      color: #78350f;
+      border: 1px solid #d97706;
+    }
+    .icon {
+      font-size: 3.1rem;
+      line-height: 1;
+      margin-bottom: 14px;
+      user-select: none;
+    }
+    .card h2 {
+      margin: 0 0 6px;
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #1f2937;
+    }
+    .card p {
+      margin: 0;
+      font-size: 0.92rem;
+      line-height: 1.45;
+      color: #57534e;
+    }
+    footer {
+      margin-top: auto;
+      padding-top: 40px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: #78716c;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .card { transition: none; }
+      .card:hover { transform: none; }
+    }
+    @media (forced-colors: active) {
+      .card { border: 2px solid CanvasText; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1><span aria-hidden="true">🎨</span> 小孩互動網頁樂園</h1>
+    <p class="subtitle">選一個好玩的小工具或遊戲開始吧！</p>
+  </header>
+
+  <main class="grid">
+    <!-- 之後每新增一個子資料夾網頁，就複製一段 <a class="card">...</a> 並修改 href -->
+    <a class="card card-featured" href="./english-island/index.html">
+      <span class="badge">✨ 344 題</span>
+      <div class="icon" aria-hidden="true">🏝️</div>
+      <h2>小小生活英語探險島</h2>
+      <p>20 大生活主題、恐龍動物交通工具發音與 5 種英文遊戲</p>
+    </a>
+
+    <a class="card" href="./math-game/index.html">
+      <div class="icon" aria-hidden="true">🔢</div>
+      <h2>數學小遊戲</h2>
+      <p>練習簡單的加減法</p>
+    </a>
+
+    <a class="card" href="./drawing/index.html">
+      <div class="icon" aria-hidden="true">🖍️</div>
+      <h2>塗鴉畫板</h2>
+      <p>自由發揮創意畫畫</p>
+    </a>
+
+    <a class="card" href="./flashcards/index.html">
+      <div class="icon" aria-hidden="true">📖</div>
+      <h2>識字卡片</h2>
+      <p>輕鬆認識國字與注音</p>
+    </a>
+  </main>
+
+  <footer>
+    小孩互動網頁樂園 · 邊玩邊學，天天開心探險！
+  </footer>
+</body>
+</html>
