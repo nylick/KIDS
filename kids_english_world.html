@@ -5,8 +5,212 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>小小生活英語探險島 · Little Explorer English</title>
   <meta name="description" content="專為孩子設計的生活英語互動遊戲網站，收錄 20 大生活主題、344 個日常單字與生活知識（26 種恐龍、28 種昆蟲、34 種水果、26 種台灣小吃、28 種樂器、72 種動物與海洋館生物、40 種交通工具），支援英語發音與 5 種互動遊戲。" />
-  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
+    /* =========================================================================
+       SELF-CONTAINED OFFLINE RESET & UTILITIES (ZERO EXTERNAL CDN DEPENDENCIES)
+       ========================================================================= */
+    *, *::before, *::after { box-sizing: border-box; }
+    h1, h2, h3, p { margin: 0; }
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; background: transparent; border: 0; padding: 0; }
+    input[type="search"] { appearance: none; -webkit-appearance: none; }
+
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border-width: 0; }
+    .antialiased { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+    .select-none { user-select: none; -webkit-user-select: none; }
+    .transition { transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms ease; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .whitespace-nowrap { white-space: nowrap; }
+    .break-words { overflow-wrap: break-word; }
+    .underline { text-decoration: underline; }
+
+    /* Layout & Positioning */
+    .relative { position: relative; }
+    .sticky { position: sticky; }
+    .top-0 { top: 0; }
+    .z-30 { z-index: 30; }
+    .hidden { display: none; }
+    .block { display: block; }
+    .inline-block { display: inline-block; }
+    .flex { display: flex; }
+    .inline-flex { display: inline-flex; }
+    .grid { display: grid; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .flex-1 { flex: 1 1 0%; }
+    .shrink-0 { flex-shrink: 0; }
+    .items-center { align-items: center; }
+    .items-start { align-items: flex-start; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .overflow-x-auto { overflow-x: auto; }
+    .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+    /* Gaps & Vertical Stacks */
+    .gap-1 { gap: 0.25rem; }
+    .gap-1\.5 { gap: 0.375rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-2\.5 { gap: 0.625rem; }
+    .gap-3 { gap: 0.75rem; }
+    .space-y-0\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.125rem; }
+    .space-y-1 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.25rem; }
+    .space-y-1\.5 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.375rem; }
+    .space-y-2 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.5rem; }
+    .space-y-3 > :not([hidden]) ~ :not([hidden]) { margin-top: 0.75rem; }
+    .space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: 1rem; }
+
+    /* Sizing & Margins */
+    .w-full { width: 100%; }
+    .w-9 { width: 2.25rem; }
+    .w-10 { width: 2.5rem; }
+    .w-11 { width: 2.75rem; }
+    .w-14 { width: 3.5rem; }
+    .h-9 { height: 2.25rem; }
+    .h-10 { height: 2.5rem; }
+    .h-12 { height: 3rem; }
+    .h-14 { height: 3.5rem; }
+    .min-w-0 { min-width: 0; }
+    .min-w-\[52px\] { min-width: 52px; }
+    .min-h-screen { min-height: 100vh; }
+    .min-h-\[32px\] { min-height: 32px; }
+    .min-h-\[36px\] { min-height: 36px; }
+    .min-h-\[38px\] { min-height: 38px; }
+    .min-h-\[40px\] { min-height: 40px; }
+    .min-h-\[42px\] { min-height: 42px; }
+    .min-h-\[44px\] { min-height: 44px; }
+    .min-h-\[46px\] { min-height: 46px; }
+    .min-h-\[48px\] { min-height: 48px; }
+    .min-h-\[52px\] { min-height: 52px; }
+    .min-h-\[54px\] { min-height: 54px; }
+    .min-h-\[68px\] { min-height: 68px; }
+    .min-h-\[118px\] { min-height: 118px; }
+    .min-h-\[144px\] { min-height: 144px; }
+    .max-w-lg { max-width: 32rem; }
+    .max-w-xl { max-width: 36rem; }
+    .max-w-2xl { max-width: 42rem; }
+    .max-w-5xl { max-width: 64rem; }
+    .mx-auto { margin-left: auto; margin-right: auto; }
+    .mr-1 { margin-right: 0.25rem; }
+    .mt-0\.5 { margin-top: 0.125rem; }
+
+    /* Padding */
+    .p-2 { padding: 0.5rem; }
+    .p-2\.5 { padding: 0.625rem; }
+    .p-3 { padding: 0.75rem; }
+    .p-3\.5 { padding: 0.875rem; }
+    .p-4 { padding: 1rem; }
+    .p-5 { padding: 1.25rem; }
+    .p-6 { padding: 1.5rem; }
+    .p-8 { padding: 2rem; }
+    .px-1 { padding-left: 0.25rem; padding-right: 0.25rem; }
+    .px-1\.5 { padding-left: 0.375rem; padding-right: 0.375rem; }
+    .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+    .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
+    .px-4 { padding-left: 1rem; padding-right: 1rem; }
+    .px-5 { padding-left: 1.25rem; padding-right: 1.25rem; }
+    .px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+    .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+    .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+    .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+    .py-3\.5 { padding-top: 0.875rem; padding-bottom: 0.875rem; }
+    .py-4 { padding-top: 1rem; padding-bottom: 1rem; }
+    .pt-1 { padding-top: 0.25rem; }
+    .pt-2 { padding-top: 0.5rem; }
+    .pb-1 { padding-bottom: 0.25rem; }
+    .pb-1\.5 { padding-bottom: 0.375rem; }
+    .pb-2\.5 { padding-bottom: 0.625rem; }
+    .pb-3 { padding-bottom: 0.75rem; }
+
+    /* Typography */
+    .text-center { text-align: center; }
+    .text-xs { font-size: 0.75rem; line-height: 1rem; }
+    .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+    .text-base { font-size: 1rem; line-height: 1.5rem; }
+    .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+    .text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+    .text-2xl { font-size: 1.5rem; line-height: 2rem; }
+    .text-3xl { font-size: 1.875rem; line-height: 2.25rem; }
+    .text-4xl { font-size: 2.25rem; line-height: 2.5rem; }
+    .text-5xl { font-size: 3rem; line-height: 1; }
+    .text-6xl { font-size: 3.75rem; line-height: 1; }
+    .text-7xl { font-size: 4.5rem; line-height: 1; }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .font-extrabold { font-weight: 800; }
+    .tracking-tight { letter-spacing: -0.02em; }
+    .leading-none { line-height: 1; }
+    .leading-tight { line-height: 1.25; }
+    .leading-snug { line-height: 1.375; }
+    .leading-relaxed { line-height: 1.625; }
+
+    /* Borders, Radius, Colors & Opacity */
+    .rounded-xl { border-radius: 0.75rem; }
+    .rounded-2xl { border-radius: 1rem; }
+    .rounded-3xl { border-radius: 1.5rem; }
+    .rounded-full { border-radius: 9999px; }
+    .border { border-width: 1px; border-style: solid; }
+    .border-2 { border-width: 2px; border-style: solid; }
+    .border-b { border-bottom-width: 1px; border-bottom-style: solid; }
+    .border-t { border-top-width: 1px; border-top-style: solid; }
+    .border-t-0 { border-top-width: 0 !important; }
+    .border-x-0 { border-left-width: 0 !important; border-right-width: 0 !important; }
+    .border-dashed { border-style: dashed !important; }
+    .border-\[\#d97706\] { border-color: #d97706; }
+    .border-\[\#059669\] { border-color: #059669; }
+    .border-\[var\(--border\,\#e5e7eb\)\] { border-color: var(--border, #e5e7eb); }
+    .bg-white { background-color: #ffffff; }
+    .text-\[\#0369a1\] { color: #0369a1; }
+    .text-\[\#047857\] { color: #047857; }
+    .text-\[\#065f46\] { color: #065f46; }
+    .text-\[\#78350f\] { color: #78350f; }
+    .text-\[var\(--foreground\,\#1e293b\)\] { color: var(--foreground, #1e293b); }
+    .opacity-30 { opacity: 0.3; }
+    .opacity-70 { opacity: 0.7; }
+    .opacity-75 { opacity: 0.75; }
+    .opacity-80 { opacity: 0.8; }
+    .opacity-85 { opacity: 0.85; }
+    .opacity-90 { opacity: 0.9; }
+    .hover\:bg-black\/5:hover { background-color: rgba(15, 23, 42, 0.05); }
+
+    /* Responsive Breakpoints (sm >= 640px, md >= 768px) */
+    @media (min-width: 640px) {
+      .sm\:inline { display: inline; }
+      .sm\:flex-row { flex-direction: row; }
+      .sm\:items-center { align-items: center; }
+      .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .sm\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .sm\:gap-3 { gap: 0.75rem; }
+      .sm\:gap-4 { gap: 1rem; }
+      .sm\:p-5 { padding: 1.25rem; }
+      .sm\:p-6 { padding: 1.5rem; }
+      .sm\:p-8 { padding: 2rem; }
+      .sm\:px-5 { padding-left: 1.25rem; padding-right: 1.25rem; }
+      .sm\:w-12 { width: 3rem; }
+      .sm\:w-48 { width: 12rem; }
+      .sm\:h-14 { height: 3.5rem; }
+      .sm\:min-h-\[132px\] { min-height: 132px; }
+      .sm\:text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+      .sm\:text-base { font-size: 1rem; line-height: 1.5rem; }
+      .sm\:text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+      .sm\:text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+      .sm\:text-2xl { font-size: 1.5rem; line-height: 2rem; }
+      .sm\:text-5xl { font-size: 3rem; line-height: 1; }
+      .sm\:text-6xl { font-size: 3.75rem; line-height: 1; }
+    }
+    @media (min-width: 768px) {
+      .md\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+
     /* Theme-adaptive base tokens (respects host light/dark CSS variables when embedded, with warm fallbacks standalone) */
     body {
       background-color: var(--background, #fdfaf2);
@@ -187,6 +391,13 @@
           <span id="star-count" class="tabular-nums">0</span>
           <span class="hidden sm:inline">貼紙簿</span>
           <span aria-hidden="true">🏆</span>
+        </button>
+
+        <button id="btn-lang-toggle" type="button" aria-pressed="true"
+          class="btn-chunky pill-sky rounded-full px-3 py-1.5 text-xs sm:text-sm font-bold flex items-center gap-1 min-h-[40px]"
+          title="切換英中雙語發音或純英文發音">
+          <span aria-hidden="true">🌐</span>
+          <span id="lang-label">英中雙語</span>
         </button>
 
         <button id="btn-slow-toggle" type="button" aria-pressed="false"
@@ -3067,6 +3278,7 @@
       mode: "explore",
       category: "dinosaurs", // Opens on Dinosaurs with Insects, Taiwan Snacks, Instruments, Fruits, Zoo, Aquarium & Vehicles right next to it!
       topicsExpanded: false,
+      bilingualVoice: true,
       slowVoice: false,
       soundOn: true,
       progress: loadProgress(),
@@ -3084,6 +3296,10 @@
     // =========================================================================
     let audioCtx = null;
     let cachedEnglishVoice = null;
+    let cachedChineseVoice = null;
+    let activeUtterance = null;
+    let speechToken = 0;
+    let speechTimer = null;
 
     function getAudioCtx() {
       if (!audioCtx) {
@@ -3148,25 +3364,107 @@
       return null;
     }
 
+    function pickChineseVoice() {
+      if (!("speechSynthesis" in window)) return null;
+      const voices = window.speechSynthesis.getVoices();
+      if (!voices.length) return null;
+      const preferred = [
+        v => /Google\s*國語|Taiwan|臺灣|台灣/i.test(v.name) && /^zh/i.test(v.lang),
+        v => /Meijia|HsiaoChen|HsiaoYu|Yating/i.test(v.name),
+        v => /^zh[-_]TW$/i.test(v.lang),
+        v => /^zh[-_]Hant/i.test(v.lang),
+        v => /^zh/i.test(v.lang)
+      ];
+      for (const test of preferred) {
+        const found = voices.find(test);
+        if (found) return found;
+      }
+      return null;
+    }
+
     if ("speechSynthesis" in window) {
       window.speechSynthesis.onvoiceschanged = () => {
         cachedEnglishVoice = pickEnglishVoice();
+        cachedChineseVoice = pickChineseVoice();
       };
     }
 
-    function speakEnglish(text, forceSlow = null) {
+    function cleanZh(str) {
+      return String(str || "")
+        .replace(/[（）()]/g, "，")
+        .replace(/／/g, "，")
+        .replace(/，+/g, "，")
+        .replace(/^，|，$/g, "")
+        .trim();
+    }
+
+    function speakSequence(items, forceSlow = null) {
       if (!("speechSynthesis" in window)) return;
+      const queue = items.filter(it => it && it.text && String(it.text).trim());
+      if (!queue.length) return;
       try {
+        speechToken += 1;
+        const myToken = speechToken;
+        if (speechTimer) { clearTimeout(speechTimer); speechTimer = null; }
         window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = "en-US";
+
         const useSlow = forceSlow !== null ? forceSlow : state.slowVoice;
-        u.rate = useSlow ? 0.65 : 0.92;
-        u.pitch = 1.06;
-        if (!cachedEnglishVoice) cachedEnglishVoice = pickEnglishVoice();
-        if (cachedEnglishVoice) u.voice = cachedEnglishVoice;
-        window.speechSynthesis.speak(u);
+
+        function playNext(index) {
+          if (myToken !== speechToken || index >= queue.length) {
+            activeUtterance = null;
+            return;
+          }
+          const item = queue[index];
+          const isZh = /^zh/i.test(item.lang);
+          const u = new SpeechSynthesisUtterance(item.text);
+          u.lang = isZh ? "zh-TW" : "en-US";
+          u.rate = isZh ? (useSlow ? 0.72 : 0.96) : (useSlow ? 0.65 : 0.92);
+          u.pitch = isZh ? 1.05 : 1.06;
+          if (isZh) {
+            if (!cachedChineseVoice) cachedChineseVoice = pickChineseVoice();
+            if (cachedChineseVoice) u.voice = cachedChineseVoice;
+          } else {
+            if (!cachedEnglishVoice) cachedEnglishVoice = pickEnglishVoice();
+            if (cachedEnglishVoice) u.voice = cachedEnglishVoice;
+          }
+          activeUtterance = u;
+          const scheduleNext = () => {
+            if (myToken !== speechToken) return;
+            if (index + 1 < queue.length) {
+              speechTimer = setTimeout(() => playNext(index + 1), 180);
+            } else {
+              activeUtterance = null;
+            }
+          };
+          u.onend = scheduleNext;
+          u.onerror = scheduleNext;
+          window.speechSynthesis.speak(u);
+        }
+
+        playNext(0);
       } catch { /* graceful fallback */ }
+    }
+
+    function speakEnglish(text, forceSlow = null) {
+      speakSequence([{ text, lang: "en-US" }], forceSlow);
+    }
+
+    function speakChinese(text, forceSlow = null) {
+      speakSequence([{ text: cleanZh(text), lang: "zh-TW" }], forceSlow);
+    }
+
+    function speakBilingual(enText, zhText, forceSlow = null) {
+      const seq = [{ text: enText, lang: "en-US" }];
+      if (state.bilingualVoice && zhText) {
+        seq.push({ text: cleanZh(zhText), lang: "zh-TW" });
+      }
+      speakSequence(seq, forceSlow);
+    }
+
+    function speakWord(word, forceSlow = null) {
+      if (!word) return;
+      speakBilingual(word.en, word.zh, forceSlow);
     }
 
     // =========================================================================
@@ -3389,7 +3687,7 @@
           </div>
 
           <!-- Daily Fun Fact Highlight -->
-          <div class="pill-amber rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="pill-amber rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div class="flex items-start gap-2.5 min-w-0 flex-1">
               <span class="text-2xl leading-none mt-0.5" aria-hidden="true">💡</span>
               <div class="text-xs sm:text-sm">
@@ -3428,7 +3726,7 @@
                         ${isLearned ? "⭐ 已學會" : `${wCat.emoji} ${escapeHtml(wCat.zh)}`}
                       </span>
                       <button type="button" class="speak-quick btn-chunky pill-sky rounded-full w-9 h-9 flex items-center justify-center text-base shrink-0"
-                        data-speak="${escapeHtml(w.en)}" aria-label="念出 ${escapeHtml(w.en)}（${escapeHtml(w.zh)}）">
+                        data-word-id="${w.id}" aria-label="念出 ${escapeHtml(w.en)} 和 ${escapeHtml(w.zh)}">
                         <span aria-hidden="true">🔊</span>
                       </button>
                     </div>
@@ -3491,7 +3789,8 @@
 
       stage.querySelectorAll(".speak-quick").forEach(btn => {
         btn.addEventListener("click", () => {
-          speakEnglish(btn.dataset.speak);
+          const w = WORDS.find(x => x.id === btn.dataset.wordId);
+          if (w) speakWord(w);
         });
       });
 
@@ -3547,8 +3846,14 @@
         </div>
 
         <!-- Real-Life Knowledge Card -->
-        <div class="pill-amber rounded-2xl p-4 space-y-1.5">
-          <p class="text-xs font-extrabold">💡 生活小知識 · Did You Know?</p>
+        <div class="pill-amber rounded-2xl p-4 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-xs font-extrabold">💡 生活小知識 · Did You Know?</p>
+            <button id="dlg-speak-fact" type="button"
+              class="btn-chunky bg-white text-[#78350f] border border-[#d97706] rounded-xl px-2.5 py-1 text-xs font-bold min-h-[32px]">
+              🔊 念小知識
+            </button>
+          </div>
           <p class="text-sm font-bold leading-relaxed">${escapeHtml(word.factZh)}</p>
           <p class="text-xs opacity-90">${escapeHtml(word.factEn)}</p>
         </div>
@@ -3563,15 +3868,16 @@
       `;
 
       dlg.showModal();
-      speakEnglish(word.en);
+      speakWord(word);
 
       const closeBtn = document.getElementById("dlg-close");
       closeBtn.focus();
       closeBtn.addEventListener("click", () => dlg.close());
 
-      document.getElementById("dlg-speak-normal").addEventListener("click", () => speakEnglish(word.en, false));
-      document.getElementById("dlg-speak-slow").addEventListener("click", () => speakEnglish(word.en, true));
-      document.getElementById("dlg-speak-sent").addEventListener("click", () => speakEnglish(word.sentEn));
+      document.getElementById("dlg-speak-normal").addEventListener("click", () => speakWord(word, false));
+      document.getElementById("dlg-speak-slow").addEventListener("click", () => speakWord(word, true));
+      document.getElementById("dlg-speak-sent").addEventListener("click", () => speakBilingual(word.sentEn, word.sentZh));
+      document.getElementById("dlg-speak-fact").addEventListener("click", () => speakBilingual(word.factEn, word.factZh));
 
       const learnBtn = document.getElementById("dlg-mark-learned");
       learnBtn.addEventListener("click", () => {
@@ -3586,7 +3892,7 @@
           if (state.mode === "explore") renderExplore(document.getElementById("main-stage"));
         } else {
           playSfx("pop");
-          speakEnglish("Great job! " + word.en);
+          speakBilingual("Great job! " + word.en, "太棒了！" + cleanZh(word.zh));
         }
       });
     }
@@ -3698,8 +4004,8 @@
         </div>
       `;
 
-      document.getElementById("btn-listen-play").addEventListener("click", () => speakEnglish(L.target.en, false));
-      document.getElementById("btn-listen-slow").addEventListener("click", () => speakEnglish(L.target.en, true));
+      document.getElementById("btn-listen-play").addEventListener("click", () => speakWord(L.target, false));
+      document.getElementById("btn-listen-slow").addEventListener("click", () => speakWord(L.target, true));
       document.getElementById("btn-listen-hint-toggle").addEventListener("click", () => {
         playSfx("pop");
         L.showText = !L.showText;
@@ -3719,7 +4025,7 @@
             launchConfetti();
             awardStars(1, L.streak);
             markLearned(L.target.id);
-            speakEnglish(L.target.en);
+            speakWord(L.target);
             announce(`答對了！答案是 ${L.target.en}，${L.target.zh}`);
           } else {
             L.streak = 0;
@@ -3731,7 +4037,7 @@
       });
 
       const sentBtn = document.getElementById("btn-listen-sent");
-      if (sentBtn) sentBtn.addEventListener("click", () => speakEnglish(L.target.sentEn));
+      if (sentBtn) sentBtn.addEventListener("click", () => speakBilingual(L.target.sentEn, L.target.sentZh));
 
       const nextBtn = document.getElementById("btn-listen-next");
       if (nextBtn) {
@@ -3747,7 +4053,7 @@
           } else {
             L.roundNum += 1;
             startListenRound(false);
-            speakEnglish(state.listen.target.en);
+            speakWord(state.listen.target);
           }
         });
       }
@@ -3806,9 +4112,13 @@
               「${escapeHtml(Q.target.clueZh)}」
             </p>
             <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-quiz-read-zh" type="button"
+                class="btn-chunky cta-primary rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold min-h-[40px]">
+                <span aria-hidden="true">🔊</span> 念題目
+              </button>
               <button id="btn-quiz-audio-clue" type="button"
                 class="btn-chunky pill-sky rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold min-h-[40px]">
-                <span aria-hidden="true">🔊</span> 聽英文提示句
+                <span aria-hidden="true">🗣️</span> 聽英文提示句
               </button>
               <span class="text-xs text-muted">選出對應的圖片和英文單字！</span>
             </div>
@@ -3848,7 +4158,7 @@
               </div>
               <div class="flex flex-wrap gap-2">
                 <button id="btn-quiz-speak-fact" type="button" class="btn-chunky bg-white text-[#065f46] border border-[#059669] rounded-xl px-4 py-2.5 text-sm font-bold min-h-[44px]">
-                  🔊 聽英文小知識
+                  🔊 聽雙語小知識
                 </button>
                 <button id="btn-quiz-next" type="button" class="btn-chunky cta-success rounded-xl px-5 py-2.5 text-sm font-extrabold min-h-[44px] flex-1">
                   ${Q.roundNum >= Q.totalRounds ? "領取過關獎勵 🏆" : "下一題知識挑戰 ➡️"}
@@ -3859,7 +4169,8 @@
         </div>
       `;
 
-      document.getElementById("btn-quiz-audio-clue").addEventListener("click", () => speakEnglish(Q.target.factEn));
+      document.getElementById("btn-quiz-read-zh").addEventListener("click", () => speakChinese(Q.target.clueZh));
+      document.getElementById("btn-quiz-audio-clue").addEventListener("click", () => speakBilingual(Q.target.factEn, Q.target.clueZh));
 
       stage.querySelectorAll(".quiz-choice").forEach(btn => {
         btn.addEventListener("click", () => {
@@ -3875,7 +4186,7 @@
             launchConfetti();
             awardStars(1, Q.streak);
             markLearned(Q.target.id);
-            speakEnglish(`${Q.target.en}! ${Q.target.sentEn}`);
+            speakBilingual(`${Q.target.en}! ${Q.target.sentEn}`, `${cleanZh(Q.target.zh)}！${Q.target.sentZh}`);
             announce(`答對了！答案是 ${Q.target.en}，${Q.target.zh}`);
           } else {
             Q.streak = 0;
@@ -3887,7 +4198,7 @@
       });
 
       const speakFactBtn = document.getElementById("btn-quiz-speak-fact");
-      if (speakFactBtn) speakFactBtn.addEventListener("click", () => speakEnglish(Q.target.factEn));
+      if (speakFactBtn) speakFactBtn.addEventListener("click", () => speakBilingual(Q.target.factEn, Q.target.factZh));
 
       const nextBtn = document.getElementById("btn-quiz-next");
       if (nextBtn) {
@@ -4068,7 +4379,8 @@
 
           playSfx("pop");
           M.flipped.push(idx);
-          if (card.kind === "en") speakEnglish(card.word.en);
+          if (card.kind === "en") speakWord(card.word);
+          else if (state.bilingualVoice) speakChinese(card.word.zh);
 
           if (M.flipped.length === 2) {
             M.moves += 1;
@@ -4080,7 +4392,7 @@
               M.flipped = [];
               M.lastFact = `${c1.word.en}（${c1.word.zh}）：${c1.word.factZh}`;
               playSfx("correct");
-              speakEnglish(c1.word.en);
+              speakWord(c1.word);
               markLearned(c1.word.id);
               announce(`配對成功！${c1.word.en}，${c1.word.zh}`);
               if (M.matched.size === M.pairCount) {
@@ -4156,7 +4468,7 @@
           launchConfetti();
           awardStars(2, S.streak);
           markLearned(S.target.id);
-          speakEnglish(`${S.target.en}! ${S.target.sentEn}`);
+          speakBilingual(`${S.target.en}! ${S.target.sentEn}`, `${cleanZh(S.target.zh)}！${S.target.sentZh}`);
           announce(`拼字完成！${S.target.en}，獲得 2 顆星星`);
         }
       } else {
@@ -4252,7 +4564,7 @@
         </div>
       `;
 
-      document.getElementById("btn-spell-hear").addEventListener("click", () => speakEnglish(S.target.en));
+      document.getElementById("btn-spell-hear").addEventListener("click", () => speakWord(S.target));
       document.getElementById("btn-spell-short").addEventListener("click", () => {
         playSfx("pop");
         S.shortOnly = !S.shortOnly;
@@ -4279,7 +4591,7 @@
         nextBtn.addEventListener("click", () => {
           playSfx("pop");
           nextSpellWord();
-          speakEnglish(state.spell.target.en);
+          speakWord(state.spell.target);
         });
       }
     }
@@ -4467,6 +4779,17 @@
         openStickerDialog(e.currentTarget);
       });
 
+      document.getElementById("btn-lang-toggle").addEventListener("click", e => {
+        state.bilingualVoice = !state.bilingualVoice;
+        const btn = e.currentTarget;
+        btn.setAttribute("aria-pressed", state.bilingualVoice ? "true" : "false");
+        btn.classList.toggle("pill-sky", state.bilingualVoice);
+        btn.classList.toggle("surface-subtle", !state.bilingualVoice);
+        document.getElementById("lang-label").textContent = state.bilingualVoice ? "英中雙語" : "純英文";
+        playSfx("pop");
+        speakBilingual(state.bilingualVoice ? "English and Chinese" : "English only", "英文和中文雙語發音");
+      });
+
       document.getElementById("btn-slow-toggle").addEventListener("click", e => {
         state.slowVoice = !state.slowVoice;
         const btn = e.currentTarget;
@@ -4475,7 +4798,7 @@
         btn.classList.toggle("surface-subtle", !state.slowVoice);
         document.getElementById("slow-label").textContent = state.slowVoice ? "慢速發音" : "正常語速";
         playSfx("pop");
-        speakEnglish(state.slowVoice ? "Slow voice on" : "Normal speed");
+        speakBilingual(state.slowVoice ? "Slow voice on" : "Normal speed", state.slowVoice ? "慢速發音" : "正常語速");
       });
 
       document.getElementById("btn-sound-toggle").addEventListener("click", e => {
